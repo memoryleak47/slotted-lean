@@ -13,15 +13,16 @@ inductive Term where
   | Var : Slot -> Term
   | App : String -> List Term -> Term
 
-def Renaming := Slot -> Slot
+abbrev Renaming := Slot -> Slot
 abbrev Equation := Term × Term
+abbrev Input := Set Equation
 
 def rename (m: Renaming) (t: Term) : Term :=
   match t with
   | Term.Var v => Term.Var (m v)
   | Term.App f args => Term.App f (args.map (rename m ·))
 
-inductive Proof (input: Set Equation) : Term -> Term -> Type where
+inductive Proof (input: Input) : Term -> Term -> Type where
 | Source x y : (x, y) ∈ input -> Proof input x y
 
 | Refl e : Proof input e e
@@ -38,5 +39,14 @@ def Unionfind := List (ℕ ×    PermGroup × AppliedId)
 def Hashcons := Std.HashMap Node AppliedId
 
 def SlottedEGraph := Unionfind × Hashcons
+
+
+def is_eq : SlottedEGraph -> AppliedId -> AppliedId -> Bool := sorry
+
+def term_is_eq : SlottedEGraph -> Term -> Term -> Bool := sorry
+
+def equate_all : Input -> SlottedEGraph := sorry
+
+theorem SlottedEquivalence (input: Input) : ∀ x y, term_is_eq (equate_all input) x y <-> Nonempty (Proof input x y) := by sorry
 
 end Slotted
