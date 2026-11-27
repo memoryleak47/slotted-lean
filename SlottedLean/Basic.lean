@@ -4,14 +4,25 @@ import Std.Data.HashMap
 namespace Slotted
 
 abbrev Slot := String
-abbrev Id := ℕ
-abbrev AppliedId := Id × List Slot
-abbrev Node := String × List AppliedId
 
+-- "Bind" is for binding variables.
+-- Importantly, e-nodes that want to bind multiple variables in one go, or have multiple term children can't be directly expressed with this.
+-- For example `let x=t in b` wants to be `Let(x, t, b)` which is not possible using this.
+-- Thus, you have to decompose it into `LetOuter(Bind(x, b), t)`.
+-- I prefer this, as it keeps the semantics much simpler.
+-- Note that `Bind` is not necessarily a lambda, it does not automatically have beta-reduction.
+-- Its only pre-defined property is alpha-equivalence.
 inductive Term where
   | Var : Slot -> Term -- x
   | Bind : Slot -> Term -> Term -- \x. t
   | App : String -> List Term -> Term -- f(t_1, ..., t_n)
+
+abbrev Id := ℕ
+abbrev AppliedId := Id × List Slot
+inductive Node where
+  | Var : Slot -> Node
+  | Bind : Slot -> AppliedId -> Node
+  | App : String -> List AppliedId -> Node
 
 abbrev Renaming := Slot -> Slot
 abbrev Equation := Term × Term
