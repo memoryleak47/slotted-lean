@@ -1,9 +1,12 @@
 import Mathlib
 import Std.Data.HashMap
 
+namespace Slotted
+
 abbrev Slot := String
-abbrev AppliedN := ℕ × List Slot
-abbrev Node := String × List AppliedN
+abbrev Id := ℕ
+abbrev AppliedId := Id × List Slot
+abbrev Node := String × List AppliedId
 
 -- do we want to support binders in terms? or later?
 inductive Term where
@@ -30,8 +33,10 @@ inductive Proof (input: Set Equation) : Term -> Term -> Type where
 
 abbrev PermGroup := List Renaming
 
---                     arity     groupp     leader
-def Unionfind := List (ℕ ×      PermGroup × AppliedN)
-def Hashcons := Std.HashMap Node ℕ
+--                     arity  group       leader
+def Unionfind := List (ℕ ×    PermGroup × AppliedId)
+def Hashcons := Std.HashMap Node AppliedId
 
 def SlottedEGraph := Unionfind × Hashcons
+
+end Slotted
