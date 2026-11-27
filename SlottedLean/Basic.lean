@@ -28,7 +28,10 @@ inductive Proof (input: Set Equation) : Term -> Term -> Type where
 -- | Cong (f: String) (args1: List Term) (args2: List Term) : args1.length = args2.length -> ∀ i, i < args1.length, Proof input x[i] y[i]
 | Rename x y m : Proof input x y -> Proof input (rename m x) (rename m y)
 
-def Unionfind := List ℕ
+abbrev PermGroup := List Renaming
+
+--                     arity     groupp     leader
+def Unionfind := List (ℕ ×      PermGroup × AppliedN)
 def Hashcons := Std.HashMap Node ℕ
 
 def SlottedEGraph := Unionfind × Hashcons
