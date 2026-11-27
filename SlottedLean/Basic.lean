@@ -23,7 +23,7 @@ def rename (m: Renaming) (t: Term) : Term :=
   | Term.App f args => Term.App f (args.map (rename m ·))
 
 inductive Proof (input: Input) : Term -> Term -> Type where
-| Source x y : (x, y) ∈ input -> Proof input x y
+| Axiom x y : (x, y) ∈ input -> Proof input x y
 
 | Refl e : Proof input e e
 | Sym x y : Proof input x y -> Proof input y x
