@@ -8,10 +8,10 @@ abbrev Id := ℕ
 abbrev AppliedId := Id × List Slot
 abbrev Node := String × List AppliedId
 
--- do we want to support binders in terms? or later?
 inductive Term where
-  | Var : Slot -> Term
-  | App : String -> List Term -> Term
+  | Var : Slot -> Term -- x
+  | Bind : Slot -> Term -> Term -- \x. t
+  | App : String -> List Term -> Term -- f(t_1, ..., t_n)
 
 abbrev Renaming := Slot -> Slot
 abbrev Equation := Term × Term
@@ -20,6 +20,7 @@ abbrev Input := Set Equation
 def rename (m: Renaming) (t: Term) : Term :=
   match t with
   | Term.Var v => Term.Var (m v)
+  | Term.Bind v t => sorry
   | Term.App f args => Term.App f (args.map (rename m ·))
 
 inductive Proof (input: Input) : Term -> Term -> Type where
