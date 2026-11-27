@@ -1,0 +1,14 @@
+name = "slotted-lean"
+version = "0.1.0"
+defaultTargets = ["slotted-lean"]
+
+[[lean_lib]]
+name = "SlottedLean"
+
+[[lean_exe]]
+name = "slotted-lean"
+root = "Main"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
