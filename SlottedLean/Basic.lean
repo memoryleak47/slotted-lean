@@ -23,6 +23,7 @@ inductive Node where
   | Var : Slot -> Node
   | Bind : Slot -> AppliedId -> Node
   | App : String -> List AppliedId -> Node
+deriving BEq, Hashable
 
 abbrev Renaming := Slot -> Slot
 abbrev Equation := Term × Term
@@ -34,6 +35,8 @@ def rename (m: Renaming) (t: Term) : Term :=
   | Term.Bind v t => sorry
   | Term.App f args => Term.App f (args.map (rename m ·))
 
+def slots (t: Term) : Set Slot := sorry
+
 inductive Proof (input: Input) : Term -> Term -> Type where
 | Axiom x y : (x, y) ∈ input -> Proof input x y
 
@@ -41,7 +44,12 @@ inductive Proof (input: Input) : Term -> Term -> Type where
 | Sym x y : Proof input x y -> Proof input y x
 | Trans x y z : Proof input x y -> Proof input y z -> Proof input x z
 
--- | Cong (f: String) (args1: List Term) (args2: List Term) : args1.length = args2.length -> ∀ i, i < args1.length, Proof input x[i] y[i]
+-- | CongApp (f: String) (args1: List Term) (args2: List Term) : args1.length = args2.length -> ∀ i, i < args1.length, Proof input x[i] y[i]
+| CongBind v x y : Proof input x y -> Proof input (Term.Bind v x) (Term.Bind v y)
+
+-- TODO m should rename v to v' and leave the rest unchanged
+| AlphaEquiv v v' b m : v' ∉ (slots b) -> Proof input (Term.Bind v b) (Term.Bind v' (rename m b))
+
 | Rename x y m : Proof input x y -> Proof input (rename m x) (rename m y)
 
 abbrev PermGroup := List Renaming
