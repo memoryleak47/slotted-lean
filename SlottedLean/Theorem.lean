@@ -1,5 +1,4 @@
 import Mathlib
-import Std.Data.HashMap
 import SlottedLean.Types
 import SlottedLean.EGraph
 
