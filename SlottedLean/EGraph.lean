@@ -27,12 +27,13 @@ def is_eq : SlottedEGraph -> AppliedId -> AppliedId -> Bool := sorry
 
 mutual
 def add_term (eg: SlottedEGraph) (t: Term) : SlottedEGraph × AppliedId :=
-  match t with
-  | Term.Var v => add_node eg (Node.Var v)
+  let (eg,n) := match t with
+  | Term.Var v => (eg, Node.Var v)
   | Term.Bind v t' => let (eg, x') := add_term eg t'
-                      add_node eg (Node.Bind v x')
+                      (eg, Node.Bind v x')
   | Term.App f cs => let (eg, cs) := add_terms eg cs
-                     add_node eg (Node.App f cs)
+                     (eg, Node.App f cs)
+  add_node eg n
 def add_terms (eg: SlottedEGraph) (l: List Term) : SlottedEGraph × List AppliedId :=
   match l with
   | [] => (eg, [])
