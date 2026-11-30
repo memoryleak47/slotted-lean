@@ -55,17 +55,36 @@ inductive Proof (input: Input) : Term -> Term -> Type where
 abbrev PermGroup := List Renaming
 
 --                     arity  group       leader
-def Unionfind := List (ℕ ×    PermGroup × AppliedId)
-def Hashcons := Std.HashMap Node AppliedId
+abbrev Unionfind := List (ℕ ×    PermGroup × AppliedId)
+abbrev Hashcons := Std.HashMap Node AppliedId
 
 def SlottedEGraph := Unionfind × Hashcons
 
+def empty_SlottedEGraph : SlottedEGraph := ([], ∅)
 
 def is_eq : SlottedEGraph -> AppliedId -> AppliedId -> Bool := sorry
 
-def term_is_eq : SlottedEGraph -> Term -> Term -> Bool := sorry
+def add_term : SlottedEGraph -> Term -> SlottedEGraph × AppliedId := sorry
 
-def equate_all : Input -> SlottedEGraph := sorry
+def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph := sorry
+
+def union_term (eg: SlottedEGraph) (x y: Term) : SlottedEGraph :=
+  let (eg, x) := add_term eg x
+  let (eg, y) := add_term eg y
+  union eg x y
+
+def term_is_eq (eg: SlottedEGraph) (x y: Term) : Bool :=
+  let (eg, x) := add_term eg x
+  let (eg, y) := add_term eg y
+  is_eq eg x y
+
+def equate_all (input: Input) : SlottedEGraph :=
+  match input with
+  | [] => empty_SlottedEGraph
+  | (x,y)::rest =>
+      let eg := equate_all rest
+      let eg := union_term eg x y
+      eg
 
 def SlottedSoundness (input: Input) (x y: Term) (H: term_is_eq (equate_all input) x y) : Proof input x y := by sorry
 def SlottedCompleteness (input: Input) (x y: Term) (p: Proof input x y): term_is_eq (equate_all input) x y := by sorry
