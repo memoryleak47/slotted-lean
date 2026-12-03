@@ -52,9 +52,8 @@ inductive Proof (input: Input) : Term -> Term -> Type where
 | CongApp (f: String) : ProofList input l r -> Proof input (Term.App f l) (Term.App f r)
 | CongBind v x y : Proof input x y -> Proof input (Term.Bind v x) (Term.Bind v y)
 
-| AlphaEquiv v v' b : v' ∉ slots b -> Proof input (Term.Bind v b) (Term.Bind v' (rename (flip v v') b))
-
 | Rename x y m : Proof input x y -> Proof input (rename m x) (rename m y)
+| AlphaEquiv v v' b : v' ∉ slots b -> Proof input (Term.Bind v b) (Term.Bind v' (rename (flip v v') b))
 
 inductive ProofList (input : Input) : List Term → List Term → Type where
   | nil : ProofList input [] []
