@@ -85,34 +85,34 @@ def ignore : Input := [(app "f" [var x], const "c")]
 /-! ## Rebuilding
 
 These need rebuilding: the terms are added before the union which makes them congruent.
-Note that `equate_all` processes the equations from last to first.
+Note that `equate_all` processes the equations from first to last.
 -/
 
 -- `f(a) = c`, `f(b) = d`, then `a = b` implies `c = d`.
-#guard equal [(const "a", const "b"), (app "f" [const "a"], const "c"), (app "f" [const "b"], const "d")]
+#guard equal [(app "f" [const "a"], const "c"), (app "f" [const "b"], const "d"), (const "a", const "b")]
   (const "c") (const "d")
 
 -- congruence propagates upwards: `g(f(a)) = c`, `g(f(b)) = d`, then `a = b` implies `c = d`.
-#guard equal [(const "a", const "b"),
-              (app "g" [app "f" [const "a"]], const "c"),
-              (app "g" [app "f" [const "b"]], const "d")]
+#guard equal [(app "g" [app "f" [const "a"]], const "c"),
+              (app "g" [app "f" [const "b"]], const "d"),
+              (const "a", const "b")]
   (const "c") (const "d")
 
 -- with slots: `f(x, a) = c(x)`, `f(x, b) = d(x)`, then `a = b` implies `c(y) = d(y)`.
-#guard equal [(const "a", const "b"),
-              (app "f" [var x, const "a"], app "c" [var x]),
-              (app "f" [var x, const "b"], app "d" [var x])]
+#guard equal [(app "f" [var x, const "a"], app "c" [var x]),
+              (app "f" [var x, const "b"], app "d" [var x]),
+              (const "a", const "b")]
   (app "c" [var y]) (app "d" [var y])
 
 -- under a binder: `λx. f(x, a) = c`, `λx. f(x, b) = d`, then `a = b` implies `c = d`.
-#guard equal [(const "a", const "b"),
-              (lam x (app "f" [var x, const "a"]), const "c"),
-              (lam x (app "f" [var x, const "b"]), const "d")]
+#guard equal [(lam x (app "f" [var x, const "a"]), const "c"),
+              (lam x (app "f" [var x, const "b"]), const "d"),
+              (const "a", const "b")]
   (const "c") (const "d")
 
 -- slots can vanish during rebuilding: `g(f(x)) = h(x)`, then `f(x) = c`.
 -- Now `g(f(x)) = g(c)` doesn't depend on `x`, so neither does `h(x)`.
-def vanish : Input := [(app "f" [var x], const "c"), (app "g" [app "f" [var x]], app "h" [var x])]
+def vanish : Input := [(app "g" [app "f" [var x]], app "h" [var x]), (app "f" [var x], const "c")]
 
 #guard equal vanish (app "h" [var x]) (app "h" [var y])
 #guard equal vanish (app "h" [var y]) (app "g" [const "c"])
@@ -143,11 +143,20 @@ def g_comm : Input := [(app "g" [var x, var y], app "g" [var y, var x])]
 -- the symmetry can also be discovered during rebuilding:
 -- `f(g(x, y), g(y, x)) = c(x, y)` is added first, then `g` becomes symmetric.
 -- Now `f(g(x, y), g(y, x))` is symmetric in `x` and `y`, and thus `c` as well.
-#guard equal [(app "g" [var x, var y], app "g" [var y, var x]),
-              (app "f" [app "g" [var x, var y], app "g" [var y, var x]], app "c" [var x, var y])]
+#guard equal [(app "f" [app "g" [var x, var y], app "g" [var y, var x]], app "c" [var x, var y]),
+              (app "g" [var x, var y], app "g" [var y, var x])]
   (app "c" [var x, var y]) (app "c" [var y, var x])
 
 #guard !equal [(app "f" [app "g" [var x, var y], app "g" [var y, var x]], app "c" [var x, var y])]
   (app "c" [var x, var y]) (app "c" [var y, var x])
+
+-- symmetries survive merging e-classes: `g` is added first (smaller id), then `f` becomes symmetric,
+-- then the e-class of `f` is merged into the one of `g`, which thus has to inherit the symmetry.
+def merge_sym : Input := [(app "g" [var x, var y], app "g" [var x, var y]),
+                          (app "f" [var x, var y], app "f" [var y, var x]),
+                          (app "g" [var x, var y], app "f" [var x, var y])]
+
+#guard equal merge_sym (app "f" [var x, var y]) (app "f" [var y, var x])
+#guard equal merge_sym (app "g" [var x, var y]) (app "g" [var y, var x])
 
 end Slotted.Examples

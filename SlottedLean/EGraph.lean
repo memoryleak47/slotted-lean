@@ -35,7 +35,7 @@ def weak_shape_applied_id (x: AppliedId) (seen: List Slot) : AppliedId × List S
   let (args, seen) := x.args.foldl (fun (args, seen) s =>
     let (s, seen) := weak_shape_slot s seen
     (args ++ [s], seen)) ([], seen)
-  (⟨x.id, args, sorry⟩, seen)
+  (⟨x.id, args⟩, seen)
 
 -- Renames the slots of `n` to `0, 1, 2, ...` in the order they are first seen (left-to-right).
 -- The returned list maps the dense slots back to the original slots, i.e. dense slot `i` was `slots[i]`.
@@ -88,24 +88,20 @@ def node_variants (uf: UnionFind) (n: Node) : List Node :=
       (uf.applied_id_variants x).flatMap (fun x' => acc.map (x' :: ·))) [[]]
     variants.map (Node.App f ·)
 
--- Like `strong_shape`, but returns the slot lists of *all* variants achieving the minimal shape.
--- The first one is the one chosen by `strong_shape`.
--- Different slot lists for the same shape express symmetries of `n`.
+-- The strong shape of `n`: the weak shape of the minimal variant of `n` (w.r.t. `Node.cmp` on the shapes).
+-- Thus, nodes that are equivalent via the permutation groups of their children get the same strong shape.
+-- Also returns the slot lists of *all* variants achieving the minimal shape;
+-- different slot lists for the same shape express symmetries of `n`.
+-- The children of `n` are expected to be canonical.
+-- `n` itself is among its variants, as every group contains the identity.
 def strong_shape_all (uf: UnionFind) (n: Node) : Node × List (List Slot) :=
-  let shapes := weak_shape n :: (node_variants uf n).map weak_shape
+  let shapes := (node_variants uf n).map weak_shape
   let best := shapes.foldl (fun best s => if s.1.cmp best == .lt then s.1 else best) (weak_shape n).1
   (best, (shapes.filter (·.1.cmp best == .eq)).map (·.2))
 
--- The weak shape of the minimal variant of `n` (w.r.t. `Node.cmp` on the shapes).
--- Thus, nodes that are equivalent via the permutation groups of their children get the same strong shape.
--- The children of `n` are expected to be canonical.
-def strong_shape (uf: UnionFind) (n: Node) : Node × List Slot :=
-  let (shape, all_slots) := strong_shape_all uf n
-  (shape, all_slots.headD [])
-
 -- Translates `x` from dense slots to real slots, where dense slot `i` is `slots[i]`.
 def rename_dense (slots: List Slot) (x: AppliedId) : AppliedId :=
-  ⟨x.id, x.args.map (slots.getD · 0), sorry⟩
+  ⟨x.id, x.args.map (slots.getD · 0)⟩
 
 def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId :=
   let (shape, all_slots) := strong_shape_all eg.uf (canon_node eg n)
@@ -118,13 +114,13 @@ def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId :=
     let free := (List.range slots.length).filter (· ∉ shape.bound_slots)
     let arity := free.length
     -- every variant achieving `shape` with other slots yields a symmetry of the new e-class.
-    let free_id : AppliedId := ⟨0, free, List.nodup_range.filter _⟩
+    let free_id : AppliedId := ⟨0, free⟩
     let group := all_slots.foldl (fun group slots' =>
       match perm_between arity (rename_dense slots free_id) (rename_dense slots' free_id) with
-      | some ⟨p, _⟩ => add_generator group p
+      | some p => add_generator group p
       | none => group) (PermGroup_trivial arity)
     let (uf, k) := eg.uf.allocate_class arity group
-    let x : AppliedId := ⟨k, free, List.nodup_range.filter _⟩
+    let x : AppliedId := ⟨k, free⟩
     ({ uf, hashcons := eg.hashcons.insert shape x }, rename_dense slots x)
 
 -- Returns whether the e-graph was changed.
@@ -137,7 +133,9 @@ def is_eq (eg: SlottedEGraph) (x y: AppliedId) : Bool :=
 
 -- Re-canonicalizes every hashcons entry w.r.t. the current union-find.
 -- Entries whose e-nodes became equal collide; their applied-ids are returned as future unions.
-def rebuild_hashcons (eg: SlottedEGraph) : SlottedEGraph × List (AppliedId × AppliedId) :=
+-- `acc` collects the future unions of previous passes.
+-- Terminates as each pass that doesn't reach a fixed point shrinks some e-class, i.e. removes at least one slot.
+def rebuild_hashcons (eg: SlottedEGraph) (acc: List (AppliedId × AppliedId) := []) : SlottedEGraph × List (AppliedId × AppliedId) :=
   let (uf, hashcons, future_unions, shrunk) := eg.hashcons.fold (fun (uf, hashcons, future_unions, shrunk) n x =>
     -- `n` and `x` use the dense slots of `n`.
     let (shape, all_slots) := strong_shape_all uf (canon_node { eg with uf } n)
@@ -148,7 +146,7 @@ def rebuild_hashcons (eg: SlottedEGraph) : SlottedEGraph × List (AppliedId × A
       | some (uf, x) => (uf, x, true)
       | none => (uf, uf.find x, shrunk)
     -- translate `x` into the dense slots of `shape`.
-    let x : AppliedId := ⟨x.id, x.args.map (slots.idxOf ·), sorry⟩
+    let x : AppliedId := ⟨x.id, x.args.map (slots.idxOf ·)⟩
     -- every variant achieving `shape` with other slots yields a symmetry of `x`.
     let future_unions := all_slots.map (fun slots' => (rename_dense slots x, rename_dense slots' x)) ++ future_unions
     match hashcons[shape]? with
@@ -157,16 +155,16 @@ def rebuild_hashcons (eg: SlottedEGraph) : SlottedEGraph × List (AppliedId × A
   ) (eg.uf, (∅ : Std.HashMap Node AppliedId), [], false)
   let eg := { uf, hashcons }
   -- shrinking changes the union-find, so other e-nodes might need to be re-canonicalized again.
-  if shrunk then
-    let (eg, more_unions) := rebuild_hashcons eg
-    (eg, future_unions ++ more_unions)
-  else (eg, future_unions)
--- TODO: real termination argument. Each shrinking removes a slot.
-termination_by eg.hashcons.size
-decreasing_by sorry
+  let acc := acc ++ future_unions
+  if shrunk then rebuild_hashcons eg acc
+  else (eg, acc)
+partial_fixpoint
 
 -- Pops equations from `future_unions` and unions them.
 -- Whenever a union changes the e-graph, the hashcons is rebuilt, which might yield further unions.
+-- Terminates as each e-graph changing union either merges two e-classes, shrinks an e-class,
+-- or grows the group of an e-class; and each unchanging union shortens `future_unions`.
+-- TODO: verify this termination argument in the analysis.
 def rebuild (eg: SlottedEGraph) (future_unions: List (AppliedId × AppliedId)) : SlottedEGraph :=
   match future_unions with
   | [] => eg
@@ -176,9 +174,7 @@ def rebuild (eg: SlottedEGraph) (future_unions: List (AppliedId × AppliedId)) :
       let (eg, new_unions) := rebuild_hashcons eg
       rebuild eg (new_unions ++ rest)
     else rebuild eg rest
--- TODO: real termination argument.
-termination_by future_unions.length
-decreasing_by all_goals sorry
+partial_fixpoint
 
 -- Unions `x` and `y`, and restores the congruence invariant.
 def union_rebuild (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
@@ -196,8 +192,8 @@ def add_term (eg: SlottedEGraph) (t: Term) : SlottedEGraph × AppliedId :=
 def add_terms (eg: SlottedEGraph) (l: List Term) : SlottedEGraph × List AppliedId :=
   match l with
   | [] => (eg, [])
-  | x::xs => let (eg,xs) := add_terms eg xs
-             let (eg,x) := add_term eg x
+  | x::xs => let (eg,x) := add_term eg x
+             let (eg,xs) := add_terms eg xs
              (eg,x::xs)
 end
 
@@ -211,12 +207,8 @@ def term_is_eq (eg: SlottedEGraph) (x y: Term) : Bool :=
   let (eg, y) := add_term eg y
   is_eq eg x y
 
+-- Adds the equations of `input` from first to last.
 def equate_all (input: Input) : SlottedEGraph :=
-  match input with
-  | [] => empty_SlottedEGraph
-  | (x,y)::rest =>
-      let eg := equate_all rest
-      let eg := union_term eg x y
-      eg
+  input.foldl (fun eg (x, y) => union_term eg x y) empty_SlottedEGraph
 
 end Slotted
