@@ -25,13 +25,13 @@ def empty_SlottedEGraph : SlottedEGraph where
   hashcons := ∅
   H_uf_down := by grind
 
-def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
-def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph := sorry
-
--- TODO termination
 def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
   let (id,args) := x
-  let trust_me_bro: id < eg.uf.length := sorry
+
+  -- early return for out-of-bounds case. should be dead code.
+  if H_outofbounds: id ≥ eg.uf.length then x else
+  have H_inbounds : id < eg.uf.length := Nat.lt_of_not_ge H_outofbounds
+
   let id' := eg.uf[id].2.2.1
   let args' := eg.uf[id].2.2.2
   if id = id' then x
@@ -39,9 +39,16 @@ def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
     find eg (id',args')
 termination_by x.1
 decreasing_by
-  let Hdown := eg.H_uf_down _ trust_me_bro
+  let _Hdown := eg.H_uf_down _ H_inbounds
   grind
 
+def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
+
+def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
+  let x := find eg x
+  let y := find eg y
+  if x.1 == y.1 then sorry -- symmetry
+  else sorry -- UF move
 
 def is_eq (eg: SlottedEGraph) (x y: AppliedId): Bool :=
   let x := find eg x
