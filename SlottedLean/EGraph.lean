@@ -8,6 +8,7 @@ abbrev Id := ℕ
 structure AppliedId where
   id: Id
   args: List Slot
+  H_args_nodup: args.Nodup
 deriving BEq, Hashable
 
 inductive Node where
