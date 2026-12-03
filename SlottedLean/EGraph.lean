@@ -23,7 +23,19 @@ def empty_SlottedEGraph : SlottedEGraph := ([], ∅)
 
 def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
 def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph := sorry
-def is_eq : SlottedEGraph -> AppliedId -> AppliedId -> Bool := sorry
+
+-- TODO termination
+def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
+  let (uf,_) := eg
+  let (id,args) := x
+  let (_,_,(id',args')) := uf[id]!
+  if id = id' then x
+  else find eg (id',args')
+
+def is_eq (eg: SlottedEGraph) (x y: AppliedId): Bool :=
+  let x := find eg x
+  let y := find eg y
+  x == y -- TODO: respect groups!
 
 mutual
 def add_term (eg: SlottedEGraph) (t: Term) : SlottedEGraph × AppliedId :=
