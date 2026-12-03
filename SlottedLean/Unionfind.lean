@@ -158,7 +158,27 @@ decreasing_by all_goals sorry
 def union (uf: UnionFind) (x y: AppliedId) : UnionFind :=
   let (uf, x, y) := shrink_union uf x y
 
-  if x.id == y.id then sorry -- symmetry
+  if x.id = y.id then
+    -- symmetry: add `perm_between x y` as a generator to the group of `x.id`.
+    -- early return for out-of-bounds case. should be dead code.
+    if H_outofbounds: x.id ≥ uf.classes.length then uf else
+    have H_inbounds : x.id < uf.classes.length := Nat.lt_of_not_ge H_outofbounds
+
+    let c := uf.classes[x.id]
+    match perm_between c.arity x y with
+    | none => uf -- should be dead code, as `x` and `y` use the same slots after shrinking.
+    | some ⟨p, _⟩ =>
+      let c' : Class := { c with group := add_generator c.group p }
+      { classes := uf.classes.set x.id c',
+        H_uf_down := by
+          intro i hi
+          simp only [List.length_set] at hi
+          rw [List.getElem_set]
+          split
+          · next H_eq =>
+            subst H_eq
+            exact uf.H_uf_down x.id H_inbounds
+          · exact uf.H_uf_down i hi }
   else sorry -- UF move
 
 def is_eq (uf: UnionFind) (x y: AppliedId): Bool :=

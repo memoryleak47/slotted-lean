@@ -60,4 +60,24 @@ def restrict_group (g: PermGroup arity) (kept: List (Fin arity)) : PermGroup kep
   H_compose_closed := sorry
   H_inverse_closed := sorry
 
+-- Adds all pairwise compositions of elements of `s` to `s`.
+def compose_all (s: Std.HashSet (Perm arity)) : Std.HashSet (Perm arity) :=
+  s.fold (fun acc a => s.fold (fun acc b => acc.insert (compose a b)) acc) s
+
+-- Closes `s` under composition, by calling `compose_all` until a fixed point is reached.
+-- For finite permutation groups, this also yields closure under inverses.
+def compose_closure (s: Std.HashSet (Perm arity)) : Std.HashSet (Perm arity) :=
+  let s' := compose_all s
+  if s'.size ≤ s.size then s else compose_closure s'
+-- `s` grows in each step, but there are at most `arity!` permutations.
+termination_by arity.factorial + 1 - s.size
+decreasing_by sorry
+
+-- Adds the generator `p` to `g`, and closes it again.
+def add_generator (g: PermGroup arity) (p: Perm arity) : PermGroup arity where
+  perms := compose_closure (g.perms.insert p)
+  H_identity := sorry
+  H_compose_closed := sorry
+  H_inverse_closed := sorry
+
 end Slotted
