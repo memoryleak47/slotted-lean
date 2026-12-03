@@ -18,18 +18,30 @@ inductive Term where
 
 abbrev Id := ℕ
 
-abbrev Renaming := Slot -> Slot
+-- do we want partial bijections instead? in the impl we will for sure.
+abbrev Renaming := Slot ≃ Slot
 abbrev Equation := Term × Term
 abbrev Input := List Equation
 
-def rename (m: Renaming) (t: Term) : Term :=
+-- The set of *all* slots in a term
+def slots (t: Term) : Set Slot := match t with
+  | Term.Var v => {v}
+  | Term.Bind v t' => {v} ∪ slots t'
+  | Term.App _ args => ⋃ x ∈ args, slots x
+
+def rename (m: Renaming) (t: Term): Term :=
   match t with
   | Term.Var v => Term.Var (m v)
-  | Term.Bind v t => sorry
+  | Term.Bind v t' => Term.Bind (m v) (rename m t')
   | Term.App f args => Term.App f (args.map (rename m ·))
 
-def slots (t: Term) : Set Slot := sorry
+def flip (s₁ s₂: Slot) : Renaming where
+  toFun := fun s => if s = s₁ then s₂ else if s = s₂ then s₁ else s
+  invFun := fun s => if s = s₁ then s₂ else if s = s₂ then s₁ else s
+  left_inv := by grind
+  right_inv := by grind
 
+mutual
 inductive Proof (input: Input) : Term -> Term -> Type where
 | Axiom x y : (x, y) ∈ input -> Proof input x y
 
@@ -37,13 +49,18 @@ inductive Proof (input: Input) : Term -> Term -> Type where
 | Sym x y : Proof input x y -> Proof input y x
 | Trans x y z : Proof input x y -> Proof input y z -> Proof input x z
 
--- | CongApp (f: String) (args1: List Term) (args2: List Term) : args1.length = args2.length -> ∀ i, i < args1.length, Proof input x[i] y[i]
+| CongApp (f: String) : ProofList input l r -> Proof input (Term.App f l) (Term.App f r)
 | CongBind v x y : Proof input x y -> Proof input (Term.Bind v x) (Term.Bind v y)
 
--- TODO m should rename v to v' and leave the rest unchanged
-| AlphaEquiv v v' b m : v' ∉ (slots b) -> Proof input (Term.Bind v b) (Term.Bind v' (rename m b))
+| AlphaEquiv v v' b : v' ∉ slots b -> Proof input (Term.Bind v b) (Term.Bind v' (rename (flip v v') b))
 
 | Rename x y m : Proof input x y -> Proof input (rename m x) (rename m y)
+
+inductive ProofList (input : Input) : List Term → List Term → Type where
+  | nil : ProofList input [] []
+  | cons {x y : Term} {xs ys : List Term} :
+      Proof input x y → ProofList input xs ys → ProofList input (x :: xs) (y :: ys)
+end
 
 
 end Slotted
