@@ -47,10 +47,6 @@ def apply_uf_entry (x leader: AppliedId) : AppliedId :=
     simpa using (List.Nodup.getElem_inj_iff x.H_args_nodup).mp h
   ⟨leader.id, args', H_args'_nodup⟩
 
-theorem apply_uf_entry_id (x leader: AppliedId) : (apply_uf_entry x leader).id = leader.id := by
-  unfold apply_uf_entry
-  split <;> rfl
-
 def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
   -- early return for out-of-bounds case. should be dead code.
   if H_outofbounds: x.id ≥ eg.uf.length then x else
@@ -63,7 +59,9 @@ def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
 termination_by x.id
 decreasing_by
   let _Hdown := eg.H_uf_down _ H_inbounds
-  rw [apply_uf_entry_id]
+  have _Hid : (apply_uf_entry x y).id = y.id := by
+    unfold apply_uf_entry
+    split <;> rfl
   grind
 
 def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
