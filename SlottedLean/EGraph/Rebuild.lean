@@ -41,20 +41,24 @@ def rebuild_hashcons (eg: SlottedEGraph) (acc: List (AppliedId × AppliedId) := 
   else (eg, acc)
 partial_fixpoint
 
--- Pops equations from `future_unions` and unions them.
--- Whenever a union changes the e-graph, the hashcons is rebuilt, which might yield further unions.
--- Terminates as each e-graph changing union either merges two e-classes, shrinks an e-class,
--- or grows the group of an e-class; and each unchanging union shortens `future_unions`.
--- TODO: verify this termination argument in the analysis.
-def rebuild (eg: SlottedEGraph) (future_unions: List (AppliedId × AppliedId)) : SlottedEGraph :=
-  match future_unions with
-  | [] => eg
-  | (x, y) :: rest =>
+-- Unions all pairs in `unions`.
+-- Returns whether any of these unions changed the e-graph (the dirty bit).
+def union_all (eg: SlottedEGraph) (unions: List (AppliedId × AppliedId)) : SlottedEGraph × Bool :=
+  unions.foldl (fun (eg, dirty) (x, y) =>
     let (eg, changed) := union eg x y
-    if changed then
-      let (eg, new_unions) := rebuild_hashcons eg
-      rebuild eg (new_unions ++ rest)
-    else rebuild eg rest
+    (eg, dirty || changed)) (eg, false)
+
+-- First performs all `future_unions`. If any of them changed the e-graph,
+-- the hashcons is rebuilt, which might yield further unions, and we iterate.
+-- Terminates as each e-graph changing union strictly decreases the lexicographic measure
+-- (number of leaders, total arity of all leaders, total number of missing symmetries `Σ (arity! - |group|)`):
+-- merging removes a leader, shrinking replaces a leader by one of smaller arity, and a new symmetry grows a group.
+def rebuild (eg: SlottedEGraph) (future_unions: List (AppliedId × AppliedId)) : SlottedEGraph :=
+  let (eg, dirty) := union_all eg future_unions
+  if dirty then
+    let (eg, future_unions) := rebuild_hashcons eg
+    rebuild eg future_unions
+  else eg
 partial_fixpoint
 
 -- Unions `x` and `y`, and restores the congruence invariant.
