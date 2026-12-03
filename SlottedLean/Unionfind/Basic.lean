@@ -10,7 +10,7 @@ abbrev Id := ℕ
 structure AppliedId where
   id: Id
   args: List Slot
-deriving BEq, Hashable, Inhabited
+deriving DecidableEq, Hashable, Inhabited
 
 structure Class where
   arity: ℕ

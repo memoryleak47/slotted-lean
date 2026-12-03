@@ -9,7 +9,7 @@ inductive Node where
   | Var : Slot -> Node
   | Bind : Slot -> AppliedId -> Node
   | App : String -> List AppliedId -> Node
-deriving BEq, Hashable
+deriving DecidableEq, Hashable
 
 structure SlottedEGraph where
   uf: UnionFind
