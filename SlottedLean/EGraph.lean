@@ -118,9 +118,27 @@ def perm_between (arity: ℕ) (x y : AppliedId) :
 
 def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
 
+-- Allocates a new e-class with the given arity and group, which is its own leader.
+def allocate_class (eg: SlottedEGraph) (arity: ℕ) (group: PermGroup arity) : SlottedEGraph × Id :=
+  let k := eg.uf.length
+  let c : Class := { arity, group, leader := ⟨k, List.range arity, List.nodup_range⟩ }
+  ({ uf := eg.uf ++ [c], hashcons := eg.hashcons, H_uf_down := sorry }, k)
+
 def shrink_union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph × AppliedId × AppliedId :=
   let x := find eg x
   let y := find eg y
+
+  have H_inbounds : x.id < eg.uf.length := sorry
+  let c := eg.uf[x.id]
+
+  -- the slots of `x` not occuring in `y`.
+  let redundants : List Slot := x.args.filter (· ∉ y.args)
+  -- their positions within `x.args`.
+  let redundants : List (Fin c.arity) := redundants.map (fun a => ⟨x.args.idxOf a, sorry⟩)
+  -- closed under the group of `c`.
+  let redundants : List (Fin c.arity) := (redundants.flatMap (orbit c.group)).dedup
+  let kept : List (Fin c.arity) := (List.finRange c.arity).filter (· ∉ redundants)
+  let (eg, c') := allocate_class eg kept.length (restrict_group c.group kept)
   sorry
 
 def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=

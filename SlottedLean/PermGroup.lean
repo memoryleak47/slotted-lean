@@ -40,4 +40,24 @@ structure PermGroup (arity: ℕ): Type where
   H_compose_closed: ∀ x ∈ perms, ∀ y ∈ perms, compose x y ∈ perms
   H_inverse_closed: ∀ x ∈ perms, inverse x ∈ perms
 
+-- The orbit of position `i` under the group `g`.
+-- As `g` is closed under composition, applying each element once is enough.
+def orbit (g: PermGroup arity) (i: Fin arity) : List (Fin arity) :=
+  (g.perms.toList.map (fun p => p.v[i])).dedup
+
+-- Restricts `p` to the positions in `kept`, i.e. all other positions are dropped.
+-- Position `kept[j]` becomes the new position `j`, so the indices shift.
+-- Assumes `kept` to be closed under `p`.
+def restrict_perm (kept: List (Fin arity)) (p: Perm arity) : Perm kept.length where
+  v := Vector.ofFn fun j => ⟨kept.idxOf p.v[kept[j]], sorry⟩
+  H_inj := sorry
+
+-- Restricts every permutation of `g` to the positions in `kept`.
+-- Assumes `kept` to be closed under `g`.
+def restrict_group (g: PermGroup arity) (kept: List (Fin arity)) : PermGroup kept.length where
+  perms := Std.HashSet.ofList (g.perms.toList.map (restrict_perm kept))
+  H_identity := sorry
+  H_compose_closed := sorry
+  H_inverse_closed := sorry
+
 end Slotted
