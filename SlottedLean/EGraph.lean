@@ -16,11 +16,9 @@ inductive Node where
   | App : String -> List AppliedId -> Node
 deriving BEq, Hashable
 
-abbrev PermGroup := List Renaming
-
 structure Class where
   arity: ℕ
-  group: PermGroup
+  group: Subgroup (Equiv.Perm (Fin arity))
   leader: AppliedId
 
 structure SlottedEGraph where
