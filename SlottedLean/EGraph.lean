@@ -65,6 +65,44 @@ decreasing_by
     split <;> rfl
   grind
 
+-- for an input like `perm_between 3 id3[x, y, z] id3[y, x, z]`
+-- it should return `Some [0 -> 1, 1 -> 0, 2 -> 2]`.
+-- i.e. it maps `i` to the position of `x.args[i]` within `y.args`.
+-- Returns `none` if `x` or `y` don't have `arity` many args, or `y.args` is not a rearrangement of `x.args`.
+def perm_between (arity: ℕ) (x y : AppliedId) :
+    Option { p : Perm arity //
+      x.args.length = arity ∧ y.args.length = arity ∧
+      ∀ i : Fin arity, y.args[(p.v[i] : ℕ)]? = x.args[(i : ℕ)]? } :=
+  if H_xlen_neq: x.args.length ≠ arity then none else
+  if H_ylen_neq: y.args.length ≠ arity then none else
+  if H_not_mem: ¬ ∀ s ∈ x.args, s ∈ y.args then none else
+  have H_xlen : x.args.length = arity := Classical.not_not.mp H_xlen_neq
+  have H_ylen : y.args.length = arity := Classical.not_not.mp H_ylen_neq
+  have H_mem : ∀ s ∈ x.args, s ∈ y.args := Classical.not_not.mp H_not_mem
+
+  -- `y.args[idx i] = x.args[i]`
+  let idx (i: Fin arity) : Fin arity :=
+    have : y.args.idxOf (x.args[(i : ℕ)]'(by omega)) < y.args.length :=
+      List.idxOf_lt_length_of_mem (H_mem _ (List.getElem_mem _))
+    ⟨y.args.idxOf (x.args[(i : ℕ)]'(by omega)), by omega⟩
+  have H_idx : ∀ i, y.args[(idx i : ℕ)]'(by omega) = x.args[(i : ℕ)]'(by omega) := fun i =>
+    List.getElem_idxOf _
+
+  some ⟨{
+    v := Vector.ofFn idx,
+    H_inj := by
+      intro i j h
+      simp [Vector.get] at h
+      have h' : x.args[(i : ℕ)]'(by omega) = x.args[(j : ℕ)]'(by omega) := by
+        rw [← H_idx i, ← H_idx j]
+        congr 1
+        exact congrArg Fin.val h
+      exact Fin.ext ((List.Nodup.getElem_inj_iff x.H_args_nodup).mp h')
+  }, by
+    refine ⟨H_xlen, H_ylen, fun i => ?_⟩
+    simp only [Fin.getElem_fin, Vector.getElem_ofFn]
+    rw [List.getElem?_eq_getElem (by omega), List.getElem?_eq_getElem (by omega), H_idx]⟩
+
 def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
 
 def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
@@ -76,7 +114,15 @@ def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
 def is_eq (eg: SlottedEGraph) (x y: AppliedId): Bool :=
   let x := find eg x
   let y := find eg y
-  x == y -- TODO: respect groups!
+  if x.id ≠ y.id then false else
+  -- early return for out-of-bounds case. should be dead code.
+  if H_outofbounds: x.id ≥ eg.uf.length then false else
+  have H_inbounds : x.id < eg.uf.length := Nat.lt_of_not_ge H_outofbounds
+
+  let c := eg.uf[x.id]
+  match perm_between c.arity x y with
+  | none => false
+  | some ⟨p, _⟩ => c.group.perms.contains p
 
 mutual
 def add_term (eg: SlottedEGraph) (t: Term) : SlottedEGraph × AppliedId :=
