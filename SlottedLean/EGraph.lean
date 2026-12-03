@@ -27,7 +27,11 @@ structure SlottedEGraph where
   uf: List Class
   hashcons: Std.HashMap Node AppliedId
 
-  H_uf_down: ∀ i (h: i < uf.length), uf[i].leader.id ≤ i
+  -- Each union-find step either strictly decreases the number of slots,
+  -- or keeps it and points to a smaller-or-equal id (equal means `i` is its own leader).
+  H_uf_down: ∀ i (h: i < uf.length),
+    uf[i].leader.args.length < uf[i].arity ∨
+    (uf[i].leader.args.length = uf[i].arity ∧ uf[i].leader.id ≤ i)
 
 def empty_SlottedEGraph : SlottedEGraph where
   uf := []
@@ -53,16 +57,25 @@ def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
   if H_outofbounds: x.id ≥ eg.uf.length then x else
   have H_inbounds : x.id < eg.uf.length := Nat.lt_of_not_ge H_outofbounds
 
-  let y := eg.uf[x.id].leader
+  let c := eg.uf[x.id]
+  -- early return for arity mismatch. should be dead code.
+  if H_arity_neq: x.args.length ≠ c.arity then x else
+  have H_arity : x.args.length = c.arity := Classical.not_not.mp H_arity_neq
 
+  let y := c.leader
   if x.id = y.id then x
   else find eg (apply_uf_entry x y)
-termination_by x.id
+-- lexicographic: first the number of slots, then the id.
+termination_by (x.args.length, x.id)
 decreasing_by
-  let _Hdown := eg.H_uf_down _ H_inbounds
-  have _Hid : (apply_uf_entry x y).id = y.id := by
+  have Hdown := eg.H_uf_down _ H_inbounds
+  have Hid : (apply_uf_entry x y).id = y.id := by
     unfold apply_uf_entry
     split <;> rfl
+  have Hlen : (apply_uf_entry x y).args.length ≤ y.args.length := by
+    unfold apply_uf_entry
+    split <;> simp
+  simp only [Prod.lex_def]
   grind
 
 -- for an input like `perm_between 3 id3[x, y, z] id3[y, x, z]`
@@ -105,9 +118,19 @@ def perm_between (arity: ℕ) (x y : AppliedId) :
 
 def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
 
-def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
+def shrink_union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph × AppliedId × AppliedId :=
   let x := find eg x
   let y := find eg y
+  sorry
+
+def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
+  let (eg, x, y) := shrink_union eg x y
+
+  -- TODO task for claude:
+  -- if x contains a slot, not contained by y, allocate a new e-class for x that does not include this slot anymore.
+  -- we call this "shrinking"
+  -- do the same thing for y.
+
   if x.id == y.id then sorry -- symmetry
   else sorry -- UF move
 
