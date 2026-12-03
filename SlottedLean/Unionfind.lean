@@ -144,42 +144,59 @@ def shrink_directed (uf: UnionFind) (x y: AppliedId) : Option (UnionFind × Appl
 
 -- Shrinks `x` and `y` until both use the same set of slots.
 -- The results are canonical w.r.t. `find` in the returned union-find.
-def shrink_union (uf: UnionFind) (x y: AppliedId) : UnionFind × AppliedId × AppliedId :=
+-- The returned `Bool` states whether anything was shrunk, i.e. whether the union-find was changed.
+def shrink_union (uf: UnionFind) (x y: AppliedId) : UnionFind × AppliedId × AppliedId × Bool :=
   match shrink_directed uf x y with
-  | some (uf, x, y) => shrink_union uf x y
+  | some (uf, x, y) => let (uf, x, y, _) := shrink_union uf x y; (uf, x, y, true)
   | none =>
   match shrink_directed uf y x with
-  | some (uf, y, x) => shrink_union uf x y
-  | none => (uf, find uf x, find uf y)
+  | some (uf, y, x) => let (uf, x, y, _) := shrink_union uf x y; (uf, x, y, true)
+  | none => (uf, find uf x, find uf y, false)
 -- each `shrink_directed` call removes at least one slot.
 termination_by x.args.length + y.args.length
 decreasing_by all_goals sorry
 
-def union (uf: UnionFind) (x y: AppliedId) : UnionFind :=
-  let (uf, x, y) := shrink_union uf x y
+-- Unions `x` and `y`.
+-- Returns whether the union-find was changed.
+def union (uf: UnionFind) (x y: AppliedId) : UnionFind × Bool :=
+  let (uf, x, y, shrunk) := shrink_union uf x y
 
   if x.id = y.id then
     -- symmetry: add `perm_between x y` as a generator to the group of `x.id`.
     -- early return for out-of-bounds case. should be dead code.
-    if H_outofbounds: x.id ≥ uf.classes.length then uf else
+    if H_outofbounds: x.id ≥ uf.classes.length then (uf, shrunk) else
     have H_inbounds : x.id < uf.classes.length := Nat.lt_of_not_ge H_outofbounds
 
     let c := uf.classes[x.id]
     match perm_between c.arity x y with
-    | none => uf -- should be dead code, as `x` and `y` use the same slots after shrinking.
+    | none => (uf, shrunk) -- should be dead code, as `x` and `y` use the same slots after shrinking.
     | some ⟨p, _⟩ =>
+      -- the symmetry is already known.
+      if c.group.perms.contains p then (uf, shrunk) else
       let c' : Class := { c with group := add_generator c.group p }
-      { classes := uf.classes.set x.id c',
-        H_uf_down := by
-          intro i hi
-          simp only [List.length_set] at hi
-          rw [List.getElem_set]
-          split
-          · next H_eq =>
-            subst H_eq
-            exact uf.H_uf_down x.id H_inbounds
-          · exact uf.H_uf_down i hi }
-  else sorry -- UF move
+      ({ classes := uf.classes.set x.id c',
+         H_uf_down := by
+           intro i hi
+           simp only [List.length_set] at hi
+           rw [List.getElem_set]
+           split
+           · next H_eq =>
+             subst H_eq
+             exact uf.H_uf_down x.id H_inbounds
+           · exact uf.H_uf_down i hi }, true)
+  else
+    -- UF move: the larger id `a` points to the smaller id `b`.
+    let (a, b) := if x.id < y.id then (y, x) else (x, y)
+    -- early return for out-of-bounds case. should be dead code.
+    if H_outofbounds: a.id ≥ uf.classes.length then (uf, shrunk) else
+    have H_inbounds : a.id < uf.classes.length := Nat.lt_of_not_ge H_outofbounds
+
+    let c := uf.classes[a.id]
+    -- `a.id[a.args] = b.id[b.args]`, so the new leader of `a.id` is `b.id`,
+    -- applied to the positions of `b.args` within `a.args`.
+    let leader : AppliedId := ⟨b.id, b.args.map (a.args.idxOf ·), sorry⟩
+    ({ classes := uf.classes.set a.id { c with leader },
+       H_uf_down := sorry }, true)
 
 def is_eq (uf: UnionFind) (x y: AppliedId): Bool :=
   let x := find uf x

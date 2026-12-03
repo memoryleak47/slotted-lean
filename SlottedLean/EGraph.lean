@@ -19,8 +19,10 @@ def empty_SlottedEGraph : SlottedEGraph where
 
 def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
 
-def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
-  { eg with uf := eg.uf.union x y }
+-- Returns whether the e-graph was changed.
+def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph × Bool :=
+  let (uf, changed) := eg.uf.union x y
+  ({ eg with uf }, changed)
 
 def is_eq (eg: SlottedEGraph) (x y: AppliedId) : Bool :=
   eg.uf.is_eq x y
@@ -45,7 +47,7 @@ end
 def union_term (eg: SlottedEGraph) (x y: Term) : SlottedEGraph :=
   let (eg, x) := add_term eg x
   let (eg, y) := add_term eg y
-  union eg x y
+  (union eg x y).1
 
 def term_is_eq (eg: SlottedEGraph) (x y: Term) : Bool :=
   let (eg, x) := add_term eg x
