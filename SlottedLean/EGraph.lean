@@ -3,7 +3,10 @@ import Std.Data.HashMap
 
 namespace Slotted
 
-abbrev AppliedId := Id × List Slot
+structure AppliedId where
+  id: Id
+  args: List Slot
+deriving BEq, Hashable
 
 inductive Node where
   | Var : Slot -> Node
@@ -13,12 +16,16 @@ deriving BEq, Hashable
 
 abbrev PermGroup := List Renaming
 
+structure Class where
+  arity: ℕ
+  group: PermGroup
+  leader: AppliedId
+
 structure SlottedEGraph where
-  --        arity  group       leader
-  uf: List (ℕ ×    PermGroup × AppliedId)
+  uf: List Class
   hashcons: Std.HashMap Node AppliedId
 
-  H_uf_down: ∀ i (h: i < uf.length), uf[i].2.2.1 ≤ i
+  H_uf_down: ∀ i (h: i < uf.length), uf[i].leader.id ≤ i
 
 def empty_SlottedEGraph : SlottedEGraph where
   uf := []
@@ -26,17 +33,16 @@ def empty_SlottedEGraph : SlottedEGraph where
   H_uf_down := by grind
 
 def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
-  let (id,args) := x
-
   -- early return for out-of-bounds case. should be dead code.
-  if H_outofbounds: id ≥ eg.uf.length then x else
-  have H_inbounds : id < eg.uf.length := Nat.lt_of_not_ge H_outofbounds
+  if H_outofbounds: x.id ≥ eg.uf.length then x else
+  have H_inbounds : x.id < eg.uf.length := Nat.lt_of_not_ge H_outofbounds
 
-  let id' := eg.uf[id].2.2.1
-  let args' := eg.uf[id].2.2.2
-  if id = id' then x
+  let y := eg.uf[x.id].leader
+
+  if x.id = y.id then x
   else
-    find eg (id',args')
+    -- TODO compose args with y.args
+    find eg y
 termination_by x.1
 decreasing_by
   let _Hdown := eg.H_uf_down _ H_inbounds
