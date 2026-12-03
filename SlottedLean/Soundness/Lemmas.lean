@@ -1,5 +1,9 @@
-import SlottedLean.Soundness.AddTerm
-import SlottedLean.Soundness.Rebuild
+module
+
+public import SlottedLean.Soundness.AddTerm
+public import SlottedLean.Soundness.Rebuild
+
+@[expose] public section
 
 /-! The core preservation lemmas of the soundness proof. -/
 

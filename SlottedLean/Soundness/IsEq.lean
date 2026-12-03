@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.Find
+module
+
+public import SlottedLean.Soundness.Find
+
+@[expose] public section
 
 /-! Soundness of `is_eq`. -/
 

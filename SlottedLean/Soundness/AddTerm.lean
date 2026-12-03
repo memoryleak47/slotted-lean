@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.AddNode
+module
+
+public import SlottedLean.Soundness.AddNode
+
+@[expose] public section
 
 /-! Soundness of `add_term`. -/
 

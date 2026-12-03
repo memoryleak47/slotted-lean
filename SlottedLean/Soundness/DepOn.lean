@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.Sym
+module
+
+public import SlottedLean.Soundness.Sym
+
+@[expose] public section
 
 /-! `DepOn`: an e-class only depends on some of its positions.
 

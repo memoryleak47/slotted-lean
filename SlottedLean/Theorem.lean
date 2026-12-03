@@ -1,7 +1,11 @@
-import Mathlib
-import SlottedLean.Types
-import SlottedLean.EGraph
-import SlottedLean.Soundness.Main
+module
+
+public import Mathlib
+public import SlottedLean.Types
+public import SlottedLean.EGraph
+public import SlottedLean.Soundness.Main
+
+@[expose] public section
 
 namespace Slotted
 

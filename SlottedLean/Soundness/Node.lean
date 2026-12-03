@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.Sym
+module
+
+public import SlottedLean.Soundness.Sym
+
+@[expose] public section
 
 /-! E-nodes: weak shapes are renamings, and renaming the term of an e-node. -/
 

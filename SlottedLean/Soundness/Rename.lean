@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.Defs
+module
+
+public import SlottedLean.Soundness.Defs
+
+@[expose] public section
 
 /-! Renaming lemmas.
 

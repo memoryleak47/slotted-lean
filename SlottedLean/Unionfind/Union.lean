@@ -1,4 +1,8 @@
-import SlottedLean.Unionfind.Shrink
+module
+
+public import SlottedLean.Unionfind.Shrink
+
+@[expose] public section
 
 /-! Unioning applied-ids, and checking them for equality. -/
 

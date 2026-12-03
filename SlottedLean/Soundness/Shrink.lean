@@ -1,6 +1,10 @@
-import SlottedLean.Soundness.Restrict
-import SlottedLean.Soundness.Alloc
-import SlottedLean.Soundness.Measure
+module
+
+public import SlottedLean.Soundness.Restrict
+public import SlottedLean.Soundness.Alloc
+public import SlottedLean.Soundness.Measure
+
+@[expose] public section
 
 /-! Soundness of shrinking an e-class: `x0.id` points to a new e-class, which only keeps the positions `kept`. -/
 

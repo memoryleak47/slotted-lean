@@ -1,5 +1,9 @@
-import SlottedLean.Unionfind
-import Std.Data.HashMap
+module
+
+public import SlottedLean.Unionfind
+public import Std.Data.HashMap
+
+@[expose] public section
 
 /-! E-nodes, the e-graph, and an order on e-nodes. -/
 

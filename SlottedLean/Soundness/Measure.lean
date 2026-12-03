@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.Find
+module
+
+public import SlottedLean.Soundness.Find
+
+@[expose] public section
 
 /-! The termination measure of rebuilding: lexicographically
 (number of leaders, total arity of leaders, total number of missing symmetries of leaders). -/

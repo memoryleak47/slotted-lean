@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.SetClass
+module
+
+public import SlottedLean.Soundness.SetClass
+
+@[expose] public section
 
 /-! Soundness of `UnionFind.union`. -/
 

@@ -1,4 +1,8 @@
-import SlottedLean.Unionfind.Basic
+module
+
+public import SlottedLean.Unionfind.Basic
+
+@[expose] public section
 
 /-! Removing redundant slots from e-classes. -/
 

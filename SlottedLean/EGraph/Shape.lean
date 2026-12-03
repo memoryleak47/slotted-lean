@@ -1,4 +1,8 @@
-import SlottedLean.EGraph.Basic
+module
+
+public import SlottedLean.EGraph.Basic
+
+@[expose] public section
 
 /-! Weak and strong shapes of e-nodes. -/
 

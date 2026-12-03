@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.RebuildHC
+module
+
+public import SlottedLean.Soundness.RebuildHC
+
+@[expose] public section
 
 /-! Soundness of `union_all` and `rebuild`. -/
 

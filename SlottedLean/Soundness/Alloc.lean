@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.NodeSound
+module
+
+public import SlottedLean.Soundness.NodeSound
+
+@[expose] public section
 
 /-! Allocating a new e-class for an e-node, and inserting it into the hashcons, preserves the invariants. -/
 

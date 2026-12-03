@@ -1,5 +1,9 @@
-import SlottedLean.Soundness.Rename
-import SlottedLean.Soundness.Find
+module
+
+public import SlottedLean.Soundness.Rename
+public import SlottedLean.Soundness.Find
+
+@[expose] public section
 
 /-! Symmetries of e-classes, and soundness of the group closure `add_generator`. -/
 

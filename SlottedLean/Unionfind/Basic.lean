@@ -1,5 +1,9 @@
-import SlottedLean.Types
-import SlottedLean.PermGroup
+module
+
+public import SlottedLean.Types
+public import SlottedLean.PermGroup
+
+@[expose] public section
 
 /-! Union-find data structure, and following its chains via `find`. -/
 

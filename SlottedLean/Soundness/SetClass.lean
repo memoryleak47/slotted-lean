@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.ShrinkUnion
+module
+
+public import SlottedLean.Soundness.ShrinkUnion
+
+@[expose] public section
 
 /-! Changing the leader or the group of a single e-class. -/
 

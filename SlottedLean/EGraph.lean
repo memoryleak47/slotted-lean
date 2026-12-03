@@ -1,4 +1,8 @@
-import SlottedLean.EGraph.Basic
-import SlottedLean.EGraph.Shape
-import SlottedLean.EGraph.Rebuild
-import SlottedLean.EGraph.Terms
+module
+
+public import SlottedLean.EGraph.Basic
+public import SlottedLean.EGraph.Shape
+public import SlottedLean.EGraph.Rebuild
+public import SlottedLean.EGraph.Terms
+
+@[expose] public section

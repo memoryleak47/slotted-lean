@@ -1,4 +1,8 @@
-import SlottedLean.EGraph.Shape
+module
+
+public import SlottedLean.EGraph.Shape
+
+@[expose] public section
 
 /-! Unioning e-classes, and restoring the congruence invariant via rebuilding. -/
 

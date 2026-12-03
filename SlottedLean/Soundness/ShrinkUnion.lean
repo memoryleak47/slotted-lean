@@ -1,5 +1,9 @@
-import SlottedLean.Soundness.Shrink
-import SlottedLean.Soundness.AddTerm
+module
+
+public import SlottedLean.Soundness.Shrink
+public import SlottedLean.Soundness.AddTerm
+
+@[expose] public section
 
 /-! Soundness of `shrink_union`: shrinking two equal applied-ids until they use the same slots. -/
 

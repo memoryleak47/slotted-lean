@@ -1,3 +1,7 @@
-import SlottedLean.Unionfind.Basic
-import SlottedLean.Unionfind.Shrink
-import SlottedLean.Unionfind.Union
+module
+
+public import SlottedLean.Unionfind.Basic
+public import SlottedLean.Unionfind.Shrink
+public import SlottedLean.Unionfind.Union
+
+@[expose] public section

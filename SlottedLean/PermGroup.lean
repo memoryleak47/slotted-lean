@@ -1,6 +1,10 @@
-import Std.Data.HashSet
+module
 
-import SlottedLean.Types
+public import Std.Data.HashSet
+
+public import SlottedLean.Types
+
+@[expose] public section
 
 namespace Slotted
 

@@ -1,4 +1,8 @@
-import SlottedLean.EGraph.Rebuild
+module
+
+public import SlottedLean.EGraph.Rebuild
+
+@[expose] public section
 
 /-! Adding e-nodes and terms, and the term-level interface. -/
 

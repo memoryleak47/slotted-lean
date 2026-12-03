@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.DepOn
+module
+
+public import SlottedLean.Soundness.DepOn
+
+@[expose] public section
 
 /-! Combinatorics of shrinking: the redundant positions are closed under the group,
 hence so are the kept positions, and restricting the group to them yields again a group. -/

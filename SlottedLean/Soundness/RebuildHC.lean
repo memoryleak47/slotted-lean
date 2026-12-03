@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.Union
+module
+
+public import SlottedLean.Soundness.Union
+
+@[expose] public section
 
 /-! Soundness of `rebuild_hashcons`: re-canonicalizing every hashcons entry. -/
 

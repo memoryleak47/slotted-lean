@@ -1,4 +1,8 @@
-import SlottedLean.Soundness.Lemmas
+module
+
+public import SlottedLean.Soundness.Lemmas
+
+@[expose] public section
 
 /-! Soundness of the term-level interface, assembled from the preservation lemmas. -/
 

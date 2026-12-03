@@ -1,4 +1,8 @@
-import SlottedLean.EGraph
+module
+
+public import SlottedLean.EGraph
+
+@[expose] public section
 
 /-! Definitions for the soundness proof: well-formedness, and the proof-carrying soundness invariant.
 

@@ -1,5 +1,9 @@
-import SlottedLean.Soundness.Node
-import SlottedLean.Soundness.IsEq
+module
+
+public import SlottedLean.Soundness.Node
+public import SlottedLean.Soundness.IsEq
+
+@[expose] public section
 
 /-! Soundness of canonicalizing e-nodes, of their variants, and of their strong shapes. -/
 
