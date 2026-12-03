@@ -124,7 +124,9 @@ def allocate_class (eg: SlottedEGraph) (arity: ℕ) (group: PermGroup arity) : S
   let c : Class := { arity, group, leader := ⟨k, List.range arity, List.nodup_range⟩ }
   ({ uf := eg.uf ++ [c], hashcons := eg.hashcons, H_uf_down := sorry }, k)
 
-def shrink_union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph × AppliedId × AppliedId :=
+-- Removes the slots of `x` not occuring in `y` (and their orbits) from the e-class of `x`.
+-- Returns `none` if there is nothing to shrink.
+def shrink_directed (eg: SlottedEGraph) (x y: AppliedId) : Option (SlottedEGraph × AppliedId × AppliedId) :=
   let x := find eg x
   let y := find eg y
 
@@ -133,21 +135,38 @@ def shrink_union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph × Applied
 
   -- the slots of `x` not occuring in `y`.
   let redundants : List Slot := x.args.filter (· ∉ y.args)
+  -- nothing to shrink.
+  if redundants.isEmpty then none else
   -- their positions within `x.args`.
   let redundants : List (Fin c.arity) := redundants.map (fun a => ⟨x.args.idxOf a, sorry⟩)
   -- closed under the group of `c`.
   let redundants : List (Fin c.arity) := (redundants.flatMap (orbit c.group)).dedup
   let kept : List (Fin c.arity) := (List.finRange c.arity).filter (· ∉ redundants)
   let (eg, c') := allocate_class eg kept.length (restrict_group c.group kept)
-  sorry
+  -- make `x.id` point to `c'`, passing along only the `kept` slots.
+  let leader : AppliedId := ⟨c', kept.map (·.val), sorry⟩
+  let eg : SlottedEGraph := {
+    uf := eg.uf.set x.id { c with leader },
+    hashcons := eg.hashcons,
+    H_uf_down := sorry
+  }
+  some (eg, find eg x, find eg y)
+
+-- Shrinks `x` and `y` until both use the same set of slots.
+-- The results are canonical w.r.t. `find` in the returned e-graph.
+def shrink_union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph × AppliedId × AppliedId :=
+  match shrink_directed eg x y with
+  | some (eg, x, y) => shrink_union eg x y
+  | none =>
+  match shrink_directed eg y x with
+  | some (eg, y, x) => shrink_union eg x y
+  | none => (eg, find eg x, find eg y)
+-- each `shrink_directed` call removes at least one slot.
+termination_by x.args.length + y.args.length
+decreasing_by all_goals sorry
 
 def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
   let (eg, x, y) := shrink_union eg x y
-
-  -- TODO task for claude:
-  -- if x contains a slot, not contained by y, allocate a new e-class for x that does not include this slot anymore.
-  -- we call this "shrinking"
-  -- do the same thing for y.
 
   if x.id == y.id then sorry -- symmetry
   else sorry -- UF move
