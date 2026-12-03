@@ -13,24 +13,35 @@ deriving BEq, Hashable
 
 abbrev PermGroup := List Renaming
 
---                     arity  group       leader
-abbrev Unionfind := List (ℕ ×    PermGroup × AppliedId)
-abbrev Hashcons := Std.HashMap Node AppliedId
+structure SlottedEGraph where
+  --        arity  group       leader
+  uf: List (ℕ ×    PermGroup × AppliedId)
+  hashcons: Std.HashMap Node AppliedId
 
-def SlottedEGraph := Unionfind × Hashcons
+  H_uf_down: ∀ i (h: i < uf.length), uf[i].2.2.1 ≤ i
 
-def empty_SlottedEGraph : SlottedEGraph := ([], ∅)
+def empty_SlottedEGraph : SlottedEGraph where
+  uf := []
+  hashcons := ∅
+  H_uf_down := by grind
 
 def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
 def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph := sorry
 
 -- TODO termination
 def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
-  let (uf,_) := eg
   let (id,args) := x
-  let (_,_,(id',args')) := uf[id]!
+  let trust_me_bro: id < eg.uf.length := sorry
+  let id' := eg.uf[id].2.2.1
+  let args' := eg.uf[id].2.2.2
   if id = id' then x
-  else find eg (id',args')
+  else
+    find eg (id',args')
+termination_by x.1
+decreasing_by
+  let Hdown := eg.H_uf_down _ trust_me_bro
+  grind
+
 
 def is_eq (eg: SlottedEGraph) (x y: AppliedId): Bool :=
   let x := find eg x
