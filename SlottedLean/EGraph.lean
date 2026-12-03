@@ -1,4 +1,5 @@
 import SlottedLean.Types
+import SlottedLean.PermGroup
 import Std.Data.HashMap
 
 namespace Slotted
@@ -19,7 +20,7 @@ deriving BEq, Hashable
 
 structure Class where
   arity: ℕ
-  group: Subgroup (Equiv.Perm (Fin arity))
+  group: PermGroup arity
   leader: AppliedId
 
 structure SlottedEGraph where
