@@ -3,6 +3,8 @@ import Std.Data.HashMap
 
 namespace Slotted
 
+abbrev Id := ℕ
+
 structure AppliedId where
   id: Id
   args: List Slot

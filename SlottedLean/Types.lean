@@ -2,7 +2,7 @@ import Mathlib
 
 namespace Slotted
 
-abbrev Slot := String
+abbrev Slot := ℕ
 
 -- "Bind" is for binding variables.
 -- Importantly, e-nodes that want to bind multiple variables in one go, or have multiple term children can't be directly expressed with this.
@@ -16,7 +16,6 @@ inductive Term where
   | Bind : Slot -> Term -> Term -- \x. t
   | App : String -> List Term -> Term -- f(t_1, ..., t_n)
 
-abbrev Id := ℕ
 
 -- do we want partial bijections instead? in the impl we will for sure.
 abbrev Renaming := Slot ≃ Slot
