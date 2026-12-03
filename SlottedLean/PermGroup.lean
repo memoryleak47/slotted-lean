@@ -40,6 +40,46 @@ structure PermGroup (arity: ℕ): Type where
   H_compose_closed: ∀ x ∈ perms, ∀ y ∈ perms, compose x y ∈ perms
   H_inverse_closed: ∀ x ∈ perms, inverse x ∈ perms
 
+theorem Perm_identity_getElem (i: ℕ) (hi: i < arity) : (Perm_identity arity).v[i] = ⟨i, hi⟩ := by
+  simp [Perm_identity]
+
+theorem Perm.ext' {a b : Perm arity} (h : a.v = b.v) : a = b := by
+  cases a; cases b; cases h; rfl
+
+theorem compose_identity : compose (Perm_identity arity) (Perm_identity arity) = Perm_identity arity := by
+  apply Perm.ext'
+  apply Vector.ext
+  intro i hi
+  simp [compose, Perm_identity_getElem]
+
+theorem inverse_identity : inverse (Perm_identity arity) = Perm_identity arity := by
+  have H_bij := Finite.injective_iff_bijective.mp (Perm_identity arity).H_inj
+  apply Perm.ext'
+  simp only [inverse]
+  apply Vector.ext
+  intro i hi
+  simp only [Vector.getElem_ofFn]
+  have h := Fintype.rightInverse_bijInv H_bij ⟨i, hi⟩
+  simp only [Vector.get, Fin.coe_cast, Vector.getElem_toArray] at h
+  rw [Perm_identity_getElem] at h
+  rw [Perm_identity_getElem]
+  exact Fin.ext (congrArg Fin.val h)
+
+-- The group only containing the identity.
+def PermGroup_trivial (arity: ℕ) : PermGroup arity where
+  perms := (∅ : Std.HashSet (Perm arity)).insert (Perm_identity arity)
+  H_identity := by simp
+  H_compose_closed := by
+    intro x hx y hy
+    simp at hx hy
+    subst hx hy
+    simp [compose_identity]
+  H_inverse_closed := by
+    intro x hx
+    simp at hx
+    subst hx
+    simp [inverse_identity]
+
 -- The orbit of position `i` under the group `g`.
 -- As `g` is closed under composition, applying each element once is enough.
 def orbit (g: PermGroup arity) (i: Fin arity) : List (Fin arity) :=
