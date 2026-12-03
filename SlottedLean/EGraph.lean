@@ -78,6 +78,52 @@ def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph × Bool :=
 def is_eq (eg: SlottedEGraph) (x y: AppliedId) : Bool :=
   eg.uf.is_eq x y
 
+-- Re-canonicalizes every hashcons entry w.r.t. the current union-find.
+-- Entries whose e-nodes became equal collide; their applied-ids are returned as future unions.
+def rebuild_hashcons (eg: SlottedEGraph) : SlottedEGraph × List (AppliedId × AppliedId) :=
+  let (uf, hashcons, future_unions, shrunk) := eg.hashcons.fold (fun (uf, hashcons, future_unions, shrunk) n x =>
+    -- `n` and `x` use the dense slots of `n`.
+    let (shape, slots) := weak_shape (canon_node { eg with uf } n)
+    -- canonicalizing the children of `n` might have removed some of its slots.
+    -- Then these slots are redundant in `x` as well, so we shrink `x` accordingly.
+    let (uf, x, shrunk) := match uf.shrink x (slots.filter (· ∉ n.bound_slots)) with
+      | some (uf, x) => (uf, x, true)
+      | none => (uf, uf.find x, shrunk)
+    -- translate `x` into the dense slots of `shape`.
+    let x : AppliedId := ⟨x.id, x.args.map (slots.idxOf ·), sorry⟩
+    match hashcons[shape]? with
+    | some y => (uf, hashcons, (x, y) :: future_unions, shrunk)
+    | none => (uf, hashcons.insert shape x, future_unions, shrunk)
+  ) (eg.uf, (∅ : Std.HashMap Node AppliedId), [], false)
+  let eg := { uf, hashcons }
+  -- shrinking changes the union-find, so other e-nodes might need to be re-canonicalized again.
+  if shrunk then
+    let (eg, more_unions) := rebuild_hashcons eg
+    (eg, future_unions ++ more_unions)
+  else (eg, future_unions)
+-- TODO: real termination argument. Each shrinking removes a slot.
+termination_by eg.hashcons.size
+decreasing_by sorry
+
+-- Pops equations from `future_unions` and unions them.
+-- Whenever a union changes the e-graph, the hashcons is rebuilt, which might yield further unions.
+def rebuild (eg: SlottedEGraph) (future_unions: List (AppliedId × AppliedId)) : SlottedEGraph :=
+  match future_unions with
+  | [] => eg
+  | (x, y) :: rest =>
+    let (eg, changed) := union eg x y
+    if changed then
+      let (eg, new_unions) := rebuild_hashcons eg
+      rebuild eg (new_unions ++ rest)
+    else rebuild eg rest
+-- TODO: real termination argument.
+termination_by future_unions.length
+decreasing_by all_goals sorry
+
+-- Unions `x` and `y`, and restores the congruence invariant.
+def union_rebuild (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
+  rebuild eg [(x, y)]
+
 mutual
 def add_term (eg: SlottedEGraph) (t: Term) : SlottedEGraph × AppliedId :=
   let (eg,n) := match t with
@@ -98,7 +144,7 @@ end
 def union_term (eg: SlottedEGraph) (x y: Term) : SlottedEGraph :=
   let (eg, x) := add_term eg x
   let (eg, y) := add_term eg y
-  (union eg x y).1
+  union_rebuild eg x y
 
 def term_is_eq (eg: SlottedEGraph) (x y: Term) : Bool :=
   let (eg, x) := add_term eg x

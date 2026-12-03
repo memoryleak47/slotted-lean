@@ -82,4 +82,43 @@ def ignore : Input := [(app "f" [var x], const "c")]
 #guard equal ignore (app "f" [var y]) (const "c")
 #guard equal ignore (app "f" [var x]) (app "f" [var y])
 
+/-! ## Rebuilding
+
+These need rebuilding: the terms are added before the union which makes them congruent.
+Note that `equate_all` processes the equations from last to first.
+-/
+
+-- `f(a) = c`, `f(b) = d`, then `a = b` implies `c = d`.
+#guard equal [(const "a", const "b"), (app "f" [const "a"], const "c"), (app "f" [const "b"], const "d")]
+  (const "c") (const "d")
+
+-- congruence propagates upwards: `g(f(a)) = c`, `g(f(b)) = d`, then `a = b` implies `c = d`.
+#guard equal [(const "a", const "b"),
+              (app "g" [app "f" [const "a"]], const "c"),
+              (app "g" [app "f" [const "b"]], const "d")]
+  (const "c") (const "d")
+
+-- with slots: `f(x, a) = c(x)`, `f(x, b) = d(x)`, then `a = b` implies `c(y) = d(y)`.
+#guard equal [(const "a", const "b"),
+              (app "f" [var x, const "a"], app "c" [var x]),
+              (app "f" [var x, const "b"], app "d" [var x])]
+  (app "c" [var y]) (app "d" [var y])
+
+-- under a binder: `λx. f(x, a) = c`, `λx. f(x, b) = d`, then `a = b` implies `c = d`.
+#guard equal [(const "a", const "b"),
+              (lam x (app "f" [var x, const "a"]), const "c"),
+              (lam x (app "f" [var x, const "b"]), const "d")]
+  (const "c") (const "d")
+
+-- slots can vanish during rebuilding: `g(f(x)) = h(x)`, then `f(x) = c`.
+-- Now `g(f(x)) = g(c)` doesn't depend on `x`, so neither does `h(x)`.
+def vanish : Input := [(app "f" [var x], const "c"), (app "g" [app "f" [var x]], app "h" [var x])]
+
+#guard equal vanish (app "h" [var x]) (app "h" [var y])
+#guard equal vanish (app "h" [var y]) (app "g" [const "c"])
+
+-- without `a = b`, nothing happens.
+#guard !equal [(app "f" [const "a"], const "c"), (app "f" [const "b"], const "d")]
+  (const "c") (const "d")
+
 end Slotted.Examples

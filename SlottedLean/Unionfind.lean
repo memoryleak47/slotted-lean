@@ -115,17 +115,16 @@ def allocate_class (uf: UnionFind) (arity: ℕ) (group: PermGroup arity) : Union
   let c : Class := { arity, group, leader := ⟨k, List.range arity, List.nodup_range⟩ }
   ({ classes := uf.classes ++ [c], H_uf_down := sorry }, k)
 
--- Removes the slots of `x` not occuring in `y` (and their orbits) from the e-class of `x`.
--- Returns `none` if there is nothing to shrink.
-def shrink_directed (uf: UnionFind) (x y: AppliedId) : Option (UnionFind × AppliedId × AppliedId) :=
+-- Removes the slots of `x` not occuring in `keep` (and their orbits) from the e-class of `x`.
+-- Returns `none` if there is nothing to shrink, otherwise the new union-find and the canonical `x`.
+def shrink (uf: UnionFind) (x: AppliedId) (keep: List Slot) : Option (UnionFind × AppliedId) :=
   let x := find uf x
-  let y := find uf y
 
   have H_inbounds : x.id < uf.classes.length := sorry
   let c := uf.classes[x.id]
 
-  -- the slots of `x` not occuring in `y`.
-  let redundants : List Slot := x.args.filter (· ∉ y.args)
+  -- the slots of `x` not occuring in `keep`.
+  let redundants : List Slot := x.args.filter (· ∉ keep)
   -- nothing to shrink.
   if redundants.isEmpty then none else
   -- their positions within `x.args`.
@@ -140,7 +139,15 @@ def shrink_directed (uf: UnionFind) (x y: AppliedId) : Option (UnionFind × Appl
     classes := uf.classes.set x.id { c with leader },
     H_uf_down := sorry
   }
-  some (uf, find uf x, find uf y)
+  some (uf, find uf x)
+
+-- Removes the slots of `x` not occuring in `y` (and their orbits) from the e-class of `x`.
+-- Returns `none` if there is nothing to shrink.
+def shrink_directed (uf: UnionFind) (x y: AppliedId) : Option (UnionFind × AppliedId × AppliedId) :=
+  let y := find uf y
+  match shrink uf x y.args with
+  | some (uf, x) => some (uf, x, find uf y)
+  | none => none
 
 -- Shrinks `x` and `y` until both use the same set of slots.
 -- The results are canonical w.r.t. `find` in the returned union-find.
