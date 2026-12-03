@@ -88,7 +88,7 @@ def sound_rebuild {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) (fu: L
       rw [rebuild_eq]
       show GStep I (rb_finish r)
       unfold rb_finish
-      rw [if_pos hd]
+      rw [ite_eq_left hd]
       exact { I' := R.I'
               ext := (U.ext.trans H.ext hle).trans R.ext (le_trans hle (num_classes_mono H.mono U.wf))
               wf := R.wf
@@ -97,7 +97,7 @@ def sound_rebuild {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) (fu: L
     rw [rebuild_eq]
     show GStep I (rb_finish r)
     unfold rb_finish
-    rw [if_neg hd]
+    rw [ite_eq_right hd]
     exact U.toGStep
 termination_by μ eg
 decreasing_by exact MLt.lex (H.le.trans_lt (U.lt hd))

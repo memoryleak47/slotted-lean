@@ -109,7 +109,7 @@ theorem reroute_set_group {i: Id} (hi: i < eg.num_classes) (hl: eg.is_leader i) 
     set_cls_arity (c := { eg.cls i with group := g }) hi rfl
   refine ⟨by rw [set_cls_num], fun j _ => har j, ?_, ?_⟩
   · intro j _ hj
-    rw [hc, if_neg]
+    rw [hc, ite_eq_right]
     rintro rfl; exact hj hl
   · intro j hj hlj
     apply transfer_of_leader hwf hwf' hj (by rw [set_cls_num]; exact hj) ?_ (har j) ?_
@@ -126,7 +126,7 @@ theorem reroute_set_group {i: Id} (hi: i < eg.num_classes) (hl: eg.is_leader i) 
 /-! ## Shrinking -/
 
 theorem reroute_shrunk {x0: AppliedId} {kept: List ℕ} (hx0: x0.id < eg.num_classes) (hl: eg.is_leader x0.id)
-    (hnd: kept.Nodup) (hlt: ∀ k ∈ kept, k < eg.arity x0.id)
+    (_hnd: kept.Nodup) (hlt: ∀ k ∈ kept, k < eg.arity x0.id)
     (hcl: ∀ σ ∈ (eg.cls x0.id).group.perms, ∀ k ∈ kept, σ.getD k 0 ∈ kept)
     (hwf: WF eg) (hwf': WF (shrunk eg x0 kept)) : Reroute eg (shrunk eg x0 kept) := by
   refine ⟨by rw [shrunk_num]; omega, fun j hj => shrunk_arity_lt hx0 hj, ?_, ?_⟩
@@ -152,7 +152,7 @@ theorem reroute_shrunk {x0: AppliedId} {kept: List ℕ} (hx0: x0.id < eg.num_cla
       refine ⟨rfl, ?_⟩
       simp only [apply_uf_entry, shrunk_cls_new hx0, new_class]
       refine ⟨restrict_perm kept p, mem_restrict_group.mpr ⟨p, hp, rfl⟩, ?_⟩
-      exact restrict_variant hnd hlt hperm (hcl p hp) u hlen
+      exact restrict_variant hlt hperm (hcl p hp) u hlen
     · apply transfer_of_leader hwf hwf' hj (by rw [shrunk_num]; omega) ?_ (shrunk_arity_lt hx0 hj) ?_
       · simp only [SlottedEGraph.is_leader, shrunk_cls_lt hx0 hj hjx]; exact hlj
       · intro p hp; rw [shrunk_cls_lt hx0 hj hjx]; exact hp
@@ -262,19 +262,19 @@ theorem cmpl_union_sym {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) {
     exact (EQ.canon_iff hwf hx hy (find_of_leader lx) (find_of_leader ly)).mpr
       ⟨hid, p, Std.HashSet.mem_iff_contains.mpr hc, hpm.symm⟩
   · rename_i hc
-    rw [if_neg hc] at hwf'
+    rw [ite_eq_right hc] at hwf'
     have hsub : ∀ q ∈ (eg.cls x.id).group.perms, q ∈ (add_generator (eg.cls x.id).group p).perms :=
       fun q hq => mem_add_generator (hwf.group_perm _ hx.1) hperm hq
     have R := reroute_set_group hx.1 lx hsub hwf hwf'
     refine ⟨R.refines hwf hwf', ?_⟩
     have hl' : (set_cls eg x.id { eg.cls x.id with group := add_generator (eg.cls x.id).group p }).is_leader x.id := by
-      rw [set_cls_is_leader hx.1, if_pos rfl]; exact lx
+      rw [set_cls_is_leader hx.1, ite_eq_left rfl]; exact lx
     have hpG : p ∈ (add_generator (eg.cls x.id).group p).perms :=
       subset_compose_closure _ (allPerm_insert (hwf.group_perm _ hx.1) hperm) (by simp [Std.HashSet.mem_insert])
     refine (EQ.canon_iff hwf' (R.valid hx) (R.valid hy) (find_of_leader hl') (find_of_leader (hid ▸ hl'))).mpr
       ⟨hid, p, ?_, hpm.symm⟩
     show p ∈ ((set_cls eg x.id { eg.cls x.id with group := add_generator (eg.cls x.id).group p }).cls x.id).group.perms
-    rw [set_cls_cls hx.1, if_pos rfl]
+    rw [set_cls_cls hx.1, ite_eq_left rfl]
     exact hpG
 
 /-! ## The move case of `union` -/
@@ -322,7 +322,7 @@ theorem cmpl_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) 
   have hlen : a.args.length = b.args.length := length_eq_of_sub ha.2.1 hb.2.1 s1 s2
   have hC2 := set_cls_cls (eg := eg) (c := ca) ha.1
   let cb := eg2.cls b.id
-  have hcb : cb = eg.cls b.id := by simp only [cb, eg2, hC2, if_neg (Ne.symm hne)]
+  have hcb : cb = eg.cls b.id := by simp only [cb, eg2, hC2, ite_eq_right (Ne.symm hne)]
   let L := eg2.uf.applied_id_variants a
   let g := L.foldl (move_step eg2.uf cb.arity b) cb.group
   let F := set_cls eg2 b.id { cb with group := g }
@@ -343,8 +343,8 @@ theorem cmpl_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) 
       · subst_vars; rfl
       · rfl
   have lbF : F.is_leader b.id := by
-    simp only [SlottedEGraph.is_leader, hFcls, if_pos rfl, hcb]; exact lb
-  have hlaF : (F.cls a.id).leader = l := by rw [hFcls, if_neg hne, if_pos rfl]
+    simp only [SlottedEGraph.is_leader, hFcls, hcb]; exact lb
+  have hlaF : (F.cls a.id).leader = l := by rw [hFcls, ite_eq_right hne, ite_eq_left rfl]
   have hcbarity : cb.arity = eg.arity b.id := by rw [hcb]; rfl
   have harity : eg.arity b.id = eg.arity a.id := by rw [← hb.2.2, ← ha.2.2, hlen]
   -- the group of `b` grows.
@@ -357,8 +357,8 @@ theorem cmpl_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) 
   have hfind2 : ∀ w: List Slot, eg2.uf.find ⟨a.id, w⟩ = apply_uf_entry ⟨a.id, w⟩ l := by
     intro w
     have lb2 : eg2.is_leader b.id := by
-      rw [set_cls_is_leader ha.1, if_neg (Ne.symm hne)]; exact lb
-    exact find_moved rfl hne lb2 (by rw [hC2, if_pos rfl])
+      rw [set_cls_is_leader ha.1, ite_eq_right (Ne.symm hne)]; exact lb
+    exact find_moved rfl hne lb2 (by rw [hC2, ite_eq_left rfl])
   have hab : apply_uf_entry a l = b := by
     simp only [apply_uf_entry, l, List.map_map]
     congr 1
@@ -377,7 +377,7 @@ theorem cmpl_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) 
       apply (mem_applied_id_variants_iff (eg := eg2)).mpr
       refine ⟨rfl, p, ?_, rfl⟩
       show p ∈ (eg2.cls a.id).group.perms
-      rw [hC2, if_pos rfl]; exact hp
+      rw [hC2, ite_eq_left rfl]; exact hp
     -- the args of `apply a' l` are a rearrangement of `b.args`.
     have hcont : ∀ s ∈ b.args, s ∈ (eg2.uf.find a').args := by
       intro s hs
@@ -396,7 +396,7 @@ theorem cmpl_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) 
         have := isPerm_getD_lt hperm hi
         rw [List.getD_eq_getElem _ _ hpl] at this
         rw [ha.2.2]; exact this
-      simp [List.getElem?_eq_getElem hpl, List.getD_eq_getElem _ _ hpl, ← hpi, List.getElem?_eq_getElem hpa]
+      simp [List.getElem?_eq_getElem hpl, ← hpi, List.getElem?_eq_getElem hpa]
     have hlenF : (eg2.uf.find a').args.length = cb.arity := by
       rw [hfind2]; simp [apply_uf_entry, l, hcbarity, hb.2.2]
     obtain ⟨r, hr⟩ := perm_between_some (n := cb.arity) (by rw [hcbarity]; exact hb.2.2) hlenF hcont
@@ -407,15 +407,15 @@ theorem cmpl_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) 
       rw [← hfindF]; exact valid_find hwfF _ (hvF _ ⟨ha.1, hperm.variant_nodup ha.2.1 ha.2.2, by simp [hperm.length]⟩)
     refine (EQ.canon_iff hwfF v1 (hvF b hb) (find_of_leader lbF) (find_of_leader lbF)).mpr ⟨rfl, ?_⟩
     have : F.cls (apply_uf_entry a' l).id = { cb with group := g } := by
-      simp only [apply_uf_entry, l]; rw [hFcls, if_pos rfl]
+      simp only [apply_uf_entry, l]; rw [hFcls, ite_eq_left rfl]
     rw [this]
     exact GVariant.symm (n := cb.arity) (fun p hp => hwfF.group_perm b.id (by rw [hFnum]; exact hb.1) p (by
-        rw [hFcls, if_pos rfl]; exact hp) |> fun h => by rw [hFar, ← hcbarity] at h; exact h)
-      (by have := hwfF.group_id b.id (by rw [hFnum]; exact hb.1); rw [hFcls, if_pos rfl, hFar, ← hcbarity] at this; exact this)
+        rw [hFcls, ite_eq_left rfl]; exact hp) |> fun h => by rw [hFar, ← hcbarity] at h; exact h)
+      (by have := hwfF.group_id b.id (by rw [hFnum]; exact hb.1); rw [hFcls, ite_eq_left rfl, hFar, ← hcbarity] at this; exact this)
       (fun x hx y hy => by
-        have := hwfF.group_closed b.id (by rw [hFnum]; exact hb.1) x (by rw [hFcls, if_pos rfl]; exact hx) y
-          (by rw [hFcls, if_pos rfl]; exact hy)
-        rw [hFcls, if_pos rfl] at this; exact this)
+        have := hwfF.group_closed b.id (by rw [hFnum]; exact hb.1) x (by rw [hFcls, ite_eq_left rfl]; exact hx) y
+          (by rw [hFcls, ite_eq_left rfl]; exact hy)
+        rw [hFcls, ite_eq_left rfl] at this; exact this)
       (by simp [apply_uf_entry, l, hcbarity, hb.2.2]) ⟨r, hrg, hrm.symm⟩
   -- `a ~ b`
   have hEab : EQ F a b := by
@@ -427,7 +427,7 @@ theorem cmpl_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) 
     rwa [this] at e
   refine ⟨Reroute.refines ⟨by rw [hFnum], fun j _ => hFar j, ?_, ?_⟩ hwf hwfF, hEab⟩
   · intro j _ hj
-    rw [hFcls, if_neg (by rintro rfl; exact hj lb), if_neg (by rintro rfl; exact hj la)]
+    rw [hFcls, ite_eq_right (by rintro rfl; exact hj lb), ite_eq_right (by rintro rfl; exact hj la)]
   · intro j hj hlj
     by_cases hja : j = a.id
     · subst hja
@@ -491,12 +491,12 @@ theorem cmpl_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) 
       · subst hjb
         apply transfer_of_leader hwf hwfF hj (by rw [hFnum]; exact hj) lbF (hFar _)
         intro p hp
-        rw [hFcls, if_pos rfl]
+        rw [hFcls, ite_eq_left rfl]
         exact hgfacts.2.1 p (by rw [hcb]; exact hp)
       · apply transfer_of_leader hwf hwfF hj (by rw [hFnum]; exact hj) ?_ (hFar _)
         · intro p hp
-          rw [hFcls, if_neg (Ne.symm hjb), if_neg (Ne.symm hja)]; exact hp
-        · simp only [SlottedEGraph.is_leader, hFcls, if_neg (Ne.symm hjb), if_neg (Ne.symm hja)]; exact hlj
+          rw [hFcls, ite_eq_right (Ne.symm hjb), ite_eq_right (Ne.symm hja)]; exact hp
+        · simp only [SlottedEGraph.is_leader, hFcls, ite_eq_right (Ne.symm hjb), ite_eq_right (Ne.symm hja)]; exact hlj
 
 /-! ## `union` -/
 

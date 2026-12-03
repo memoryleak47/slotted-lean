@@ -120,7 +120,7 @@ def sound_union_sym {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) {x y
     if hc : c.group.perms.contains p then by
       have : union_sym eg.uf x y shrunk = (eg.uf, shrunk) := by
         simp only [union_sym]; rw [show (eg.uf.classes[x.id]!).arity = eg.arity x.id from rfl, hp]
-        exact if_pos hc
+        exact ite_eq_left hc
       rw [this]
       exact ⟨UFStep.refl I hwf, Or.inl rfl⟩
     else
@@ -128,7 +128,7 @@ def sound_union_sym {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) {x y
       let G := (GroupOK.of_inv I hwf hx.1).add S.1 S.2
       have heq : union_sym eg.uf x y shrunk = ((set_cls eg x.id { c with group := add_generator c.group p }).uf, true) := by
         simp only [union_sym]; rw [show (eg.uf.classes[x.id]!).arity = eg.arity x.id from rfl, hp]
-        exact if_neg hc
+        exact ite_eq_right hc
       have hnp : p ∉ c.group.perms := fun h => hc (Std.HashSet.mem_iff_contains.mp h)
       by
         rw [heq]
@@ -202,8 +202,8 @@ def sound_union_move {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) {a 
   have hb2 := hv2 b hb
   have ha2 := hv2 a ha
   have lb2 : eg2.is_leader b.id := by
-    rw [set_cls_is_leader ha.1, if_neg (Ne.symm hne)]; exact lb
-  have hla : (eg2.cls a.id).leader = l := by rw [hC2, if_pos rfl]
+    rw [set_cls_is_leader ha.1, ite_eq_right (Ne.symm hne)]; exact lb
+  have hla : (eg2.cls a.id).leader = l := by rw [hC2, ite_eq_left rfl]
   let cb := eg2.cls b.id
   -- every variant of `a` yields a symmetry of `b`.
   have Sp : ∀ a' ∈ eg2.uf.applied_id_variants a, ∀ p, perm_between cb.arity b (eg2.uf.find a') = some p →

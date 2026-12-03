@@ -444,7 +444,7 @@ def sound_rebuild_hashcons {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF e
       rw [rebuild_hashcons_eq]
       show RHResult I (rh_finish st acc)
       unfold rh_finish
-      rw [if_pos hsh]
+      rw [ite_eq_left hsh]
       exact { I' := R.I', ext := Inv.ext.trans R.ext hle, wf := R.wf
               mono := fun x h => R.mono x (Inv.mono x h)
               fv := R.fv, fp := R.fp, le := R.le.trans Inv.le }
@@ -452,7 +452,7 @@ def sound_rebuild_hashcons {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF e
     rw [rebuild_hashcons_eq]
     show RHResult I (rh_finish st acc)
     unfold rh_finish
-    rw [if_neg hsh]
+    rw [ite_eq_right hsh]
     exact { I' := Inv.I', ext := Inv.ext, wf := Inv.wf, mono := Inv.mono, fv := av', fp := ap', le := Inv.le }
 termination_by μ eg
 decreasing_by exact MLt.lex (Inv.lt hsh)

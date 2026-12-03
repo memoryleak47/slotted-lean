@@ -51,7 +51,6 @@ theorem inter_nodup1 {a: List ℕ} {n F: ℕ} (P: List ℕ) (ha: a.Nodup) (hla: 
     (hFa: ∀ i < n, a.getD i 0 < F) : ((List.range n).map (fun i => if i ∈ P then a.getD i 0 else F + i)).Nodup :=
   nodup_range_map (fun i hi j hj e => by
     have h1 := hFa i hi; have h2 := hFa j hj
-    beta_reduce at e
     split at e <;> split at e
     · exact getD_inj ha (hla ▸ hi) (hla ▸ hj) e
     · omega
@@ -63,7 +62,6 @@ theorem inter_nodup2 {b: List ℕ} {n F: ℕ} (P Q: List ℕ) (hb: b.Nodup) (hlb
     ((List.range n).map (fun i => if i ∈ Q ∧ i ∉ P then F + i else b.getD i 0)).Nodup :=
   nodup_range_map (fun i hi j hj e => by
     have h1 := hFb i hi; have h2 := hFb j hj
-    beta_reduce at e
     split at e <;> split at e
     · omega
     · omega
@@ -142,7 +140,7 @@ def DepOn.sym {rep: Term} {n: ℕ} {P: List ℕ} {σ: Perm} (D: DepOn input rep 
     have hvar : ∀ (c: List Slot), c.length = n → ∀ k < n, (σ.map (c.getD · 0)).getD k 0 = c.getD (σ.getD k 0) 0 :=
       fun c _ k hk => by
         have hk' : k < σ.length := hσ.length ▸ hk
-        simp [List.getElem?_eq_getElem hk', List.getD_eq_getElem _ _ hk']
+        simp [List.getElem?_eq_getElem hk']
     let q := D (σ.map (a.getD · 0)) (σ.map (b.getD · 0)) (hσ.variant_nodup ha hla) (hσ.variant_nodup hb hlb)
       hσ.variant_length hσ.variant_length (fun p hp => by
         rw [hvar a hla p (hP p hp), hvar b hlb p (hP p hp)]

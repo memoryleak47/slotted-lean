@@ -132,9 +132,9 @@ theorem ext_add_node (n: Node) : EGExt eg (add_node eg n).1 := by
 
 mutual
 theorem ext_add_term {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) : (t: Term) → EGExt eg (add_term eg t).1
-  | .Var v => ext_add_node _
-  | .Bind v t => (ext_add_term I hwf t).trans (ext_add_node _)
-  | .App f ts => (ext_add_terms I hwf ts).trans (ext_add_node _)
+  | .Var _ => ext_add_node _
+  | .Bind _ t => (ext_add_term I hwf t).trans (ext_add_node _)
+  | .App _ ts => (ext_add_terms I hwf ts).trans (ext_add_node _)
 
 theorem ext_add_terms {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) : (ts: List Term) → EGExt eg (add_terms eg ts).1
   | [] => EGExt.refl eg

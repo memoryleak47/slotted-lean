@@ -59,7 +59,7 @@ theorem closure_of_closed {σ: Perm} (hσ: σ ∈ g.perms) {r: ℕ} (hr: r ∈ c
   obtain ⟨r0, hr0, τ, hτ, rfl⟩ := mem_closure_of.mp hr
   refine mem_closure_of.mpr ⟨r0, hr0, compose σ τ, hclosed σ hσ τ hτ, ?_⟩
   have h1 : r0 < τ.length := (hperm τ hτ).length ▸ hR0 r0 hr0
-  simp [compose, List.getD_eq_getElem _ _ h1, List.getElem?_eq_getElem h1]
+  simp [compose, List.getElem?_eq_getElem h1]
 
 -- The positions which are not redundant.
 def kept_of (n: ℕ) (red: List ℕ) : List ℕ := (List.range n).filter (· ∉ red)
@@ -83,6 +83,7 @@ theorem kept_closed {σ: Perm} (hσ: σ ∈ g.perms) {k: ℕ} (hk: k ∈ kept_of
   rw [← isPerm_getD_inj hσp (closure_of_lt hperm hR0 hr) hk.1 he]
   exact hr
 
+omit hperm in
 theorem kept_length_lt (hid: List.range n ∈ g.perms) {r0: ℕ} (hr0: r0 ∈ R0) :
     (kept_of n (closure_of g R0)).length < n := by
   have : (kept_of n (closure_of g R0)).length < (List.range n).length := by
@@ -118,6 +119,7 @@ theorem restrict_isPerm {σ: Perm} (hσ: IsPerm n σ) (hcl: ∀ k ∈ kept, σ.g
   obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hj
   simpa using hmem k hk
 
+omit hlt in
 theorem restrict_id (hk: ∀ k ∈ kept, k < n) : restrict_perm kept (List.range n) = List.range kept.length := by
   apply List.ext_getElem (by simp [restrict_perm])
   intro j h1 h2
@@ -125,7 +127,8 @@ theorem restrict_id (hk: ∀ k ∈ kept, k < n) : restrict_perm kept (List.range
   rw [List.getD_eq_getElem _ _ (by simpa using hk _ (List.getElem_mem _)), List.getElem_range]
   exact idxOf_getElem_nodup hnd _
 
-theorem restrict_compose {σ τ: Perm} (hσ: IsPerm n σ) (hτ: IsPerm n τ) (hcl: ∀ k ∈ kept, τ.getD k 0 ∈ kept) :
+omit hnd in
+theorem restrict_compose {σ τ: Perm} (_hσ: IsPerm n σ) (hτ: IsPerm n τ) (hcl: ∀ k ∈ kept, τ.getD k 0 ∈ kept) :
     compose (restrict_perm kept σ) (restrict_perm kept τ) = restrict_perm kept (compose σ τ) := by
   simp only [compose, restrict_perm, List.map_map]
   apply List.map_congr_left
@@ -135,11 +138,12 @@ theorem restrict_compose {σ τ: Perm} (hσ: IsPerm n σ) (hτ: IsPerm n τ) (hc
   have hkτ : k < τ.length := hτ.length ▸ hlt k hk
   simp only [Function.comp_apply]
   rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, getElem_idxOf_mem hτk]
-  simp [List.getElem?_eq_getElem hkτ, List.getD_eq_getElem _ _ hkτ]
+  simp [List.getElem?_eq_getElem hkτ]
 
 -- Picking the kept positions out of a variant of `a` yields the restricted variant of the kept part of `a`.
+omit hnd in
 theorem restrict_variant {σ: Perm} (hσ: IsPerm n σ) (hcl: ∀ k ∈ kept, σ.getD k 0 ∈ kept)
-    (a: List Slot) (ha: a.length = n) :
+    (a: List Slot) (_ha: a.length = n) :
     kept.map ((σ.map (a.getD · 0)).getD · 0) = (restrict_perm kept σ).map ((kept.map (a.getD · 0)).getD · 0) := by
   simp only [restrict_perm, List.map_map]
   apply List.map_congr_left
@@ -149,7 +153,7 @@ theorem restrict_variant {σ: Perm} (hσ: IsPerm n σ) (hcl: ∀ k ∈ kept, σ.
   have hkσ : k < σ.length := hσ.length ▸ hlt k hk
   simp only [Function.comp_apply]
   have e1 : (σ.map (a.getD · 0)).getD k 0 = a.getD (σ.getD k 0) 0 := by
-    simp [List.getElem?_eq_getElem hkσ, List.getD_eq_getElem _ _ hkσ]
+    simp [List.getElem?_eq_getElem hkσ]
   have e2 : (kept.map (a.getD · 0)).getD (kept.idxOf (σ.getD k 0)) 0 = a.getD (σ.getD k 0) 0 := by
     rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, getElem_idxOf_mem hσk]
   rw [e1, e2]

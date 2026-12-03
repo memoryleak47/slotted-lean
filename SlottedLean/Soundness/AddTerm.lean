@@ -11,7 +11,7 @@ namespace Slotted
 variable {input: Input}
 
 theorem num_classes_mono {eg eg': SlottedEGraph} (h: ∀ x, Valid eg x → Valid eg' x)
-    (hwf: WF eg) : eg.num_classes ≤ eg'.num_classes := by
+    (_hwf: WF eg) : eg.num_classes ≤ eg'.num_classes := by
   rcases Nat.eq_zero_or_pos eg.num_classes with h0 | h0
   · omega
   · -- the last e-class of `eg` stays valid.

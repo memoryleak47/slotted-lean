@@ -64,7 +64,7 @@ theorem μ1_set_unleader (hi: i < eg.num_classes) (hlead: eg.is_leader i) (hl: c
     (g := fun j => if (set_cls eg i c).is_leader j then 1 else 0)
     (fun j _ hne => by simp only [set_cls_is_leader hi, Ne.symm hne, ite_false])
   have h1 : ¬ (set_cls eg i c).is_leader i := by
-    rw [set_cls_is_leader hi, if_pos rfl]; exact hl
+    rw [set_cls_is_leader hi, ite_eq_left rfl]; exact hl
   simp only [h1, hlead, ite_true, ite_false] at e
   unfold μ1; rw [set_cls_num]; omega
 
@@ -189,7 +189,7 @@ theorem μ_set_group_lt (hlead: eg.is_leader i) (hsub: ∀ q ∈ (eg.cls i).grou
         ((set_cls eg i { eg.cls i with group := g }).cls j).group.perms.size else 0)
     (fun j _ hne => by simp only [hlead', hA, hC, Ne.symm hne, ite_false])
   have hci : ((set_cls eg i { eg.cls i with group := g }).cls i).group.perms = g.perms := by
-    rw [hC, if_pos rfl]
+    rw [hC, ite_eq_left rfl]
   simp only [hlead', hlead, hA, hci, ite_true] at e
   unfold MLt μ
   right

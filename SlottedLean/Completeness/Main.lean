@@ -114,6 +114,8 @@ theorem forall₂_chain : {ts ts': List Term} → {cs cs': List AppliedId} →
   | _ :: _, _ :: _, _ :: _, _ :: _, .cons h1 h1s, .cons h2 h2s, .cons h3 h3s =>
     List.Forall₂.cons (((h1.symm hC.wf).trans hC.wf h2).trans hC.wf h3) (forall₂_chain h1s h2s h3s)
 
+-- `complete_list` doesn't need these, but mutual theorems must share section variables.
+set_option linter.unusedSectionVars false in
 include I hC hax in
 mutual
 theorem complete_aux : {x y: Term} → (p: Proof input x y) → (∀ t ∈ p.terms, ∃ a, Rep G t a) →

@@ -67,7 +67,7 @@ theorem perm_between_of_variant {n: ℕ} {p: Perm} (hp: IsPerm n p) {a b: List S
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hs
     have : k < b.length := hbl ▸ hp.lt hk
     simp [List.getElem?_eq_getElem this, List.getElem_mem]
-  rw [if_pos ⟨ha, hbl, hall⟩]
+  rw [ite_eq_left ⟨ha, hbl, hall⟩]
   simp only [Option.some.injEq]
   rw [h, List.map_map]
   conv => rhs; rw [← List.map_id p]
@@ -91,7 +91,7 @@ theorem is_eq_iff (hwf: WF eg) {x y: AppliedId} (hx: Valid eg x) (hy: Valid eg y
     have hpb : perm_between (eg.arity (eg.uf.find x).id) (eg.uf.find x) (eg.uf.find y) = some p :=
       perm_between_of_variant hperm vy.2.1 vx.2.2 (hid ▸ vy.2.2) hv
     simp only [is_eq, UnionFind.is_eq]
-    rw [if_neg (by simpa using hid)]
+    rw [ite_eq_right (by simpa using hid)]
     simp only [SlottedEGraph.arity, SlottedEGraph.cls] at hpb
     rw [hpb]
     exact Std.HashSet.mem_iff_contains.mp hp

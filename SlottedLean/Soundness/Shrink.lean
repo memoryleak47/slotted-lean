@@ -126,7 +126,7 @@ def restr_sym {n: ℕ} (hlt: ∀ k ∈ kept, k < n) {σ: Perm} (hσ: IsPerm n σ
   let p2 := S a ha hla
   let p3 := restr_inst hnd hirr hlt (hσ.variant_nodup ha hla) hσ.variant_length
   have q : Proof input (inst (restr t kept) y) (inst (restr t kept) ((restrict_perm kept σ).map (y.getD · 0))) := by
-    rw [← restrict_variant hnd hlt hσ hcl a hla]
+    rw [← restrict_variant hlt hσ hcl a hla]
     exact Proof.Trans _ _ _ (Proof.Sym _ _ p1) (Proof.Trans _ _ _ p2 p3)
   sym_of_instance (restrict_isPerm hnd hlt hσ hcl) (restr_irr hnd hirr) hy (by simp [y]) q
 
@@ -207,7 +207,7 @@ def sound_shrunk (hirr: Irr input (I.rep x0.id) kept) : SoundInv input (shrunk e
       exact I.hashcons n x h }
 
 theorem sound_shrunk_ext (hirr: Irr input (I.rep x0.id) kept) : I.Extends (sound_shrunk I hwf hx0 hnd hlt hcl hirr) :=
-  fun i hi => ite_eq_right (Nat.ne_of_lt hi)
+  fun _ hi => ite_eq_right (Nat.ne_of_lt hi)
 
 include hwf in
 omit hnd in
@@ -275,7 +275,7 @@ theorem wf_shrunk (hk: kept.length < eg.arity x0.id) (hnd: kept.Nodup) : WF (shr
     · subst hik
       rw [shrunk_cls_new hx0, shrunk_arity_new hx0]
       refine mem_restrict_group.mpr ⟨_, hwf.group_id x0.id hx0, ?_⟩
-      exact restrict_id hnd hlt hlt
+      exact restrict_id hnd hlt
     · have hi' := lt_N hi hik
       rw [shrunk_arity_lt hx0 hi']
       by_cases hix : i = x0.id
@@ -288,7 +288,7 @@ theorem wf_shrunk (hk: kept.length < eg.arity x0.id) (hnd: kept.Nodup) : WF (shr
       obtain ⟨σ, hσ, rfl⟩ := mem_restrict_group.mp ha
       obtain ⟨τ, hτ, rfl⟩ := mem_restrict_group.mp hb
       refine mem_restrict_group.mpr ⟨compose σ τ, hwf.group_closed _ hx0 σ hσ τ hτ, ?_⟩
-      exact (restrict_compose hnd hlt (G_perm σ hσ) (G_perm τ hτ) (hcl τ hτ)).symm
+      exact (restrict_compose hlt (G_perm σ hσ) (G_perm τ hτ) (hcl τ hτ)).symm
     · have hi' := lt_N hi hik
       by_cases hix : i = x0.id
       · subst hix; rw [shrunk_cls_x0 hx0] at ha hb ⊢; exact hwf.group_closed _ hi' a ha b hb
@@ -320,11 +320,11 @@ theorem shrunk_lt {eg: SlottedEGraph} {x0: AppliedId} {kept: List ℕ} (hx0: x0.
   have e2 := sum_update hx0 (f := fun i => if eg.is_leader i then eg.arity i else 0)
     (g := fun i => if (shrunk eg x0 kept).is_leader i then (shrunk eg x0 kept).arity i else 0)
     (fun i hi hne => by simp only [SlottedEGraph.is_leader, SlottedEGraph.arity, hcls i hi hne])
-  simp only [hx0', hNl, hlead, if_true, if_false] at e1 e2
+  simp only [hx0', hlead, ite_true, ite_false] at e1 e2
   unfold MLt μ μ1 μ2
   simp only
   rw [shrunk_num, Finset.sum_range_succ, Finset.sum_range_succ]
-  simp only [hNl, if_true, shrunk_arity_new hx0]
+  simp only [hNl, ite_true, shrunk_arity_new hx0]
   omega
 
 /-! ## Soundness of `shrink` -/
@@ -376,7 +376,7 @@ def sound_shrink_core {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) {x
   have hk : kept.length < n := by
     obtain ⟨s, hs1, hs2⟩ : ∃ s ∈ x0.args, s ∉ keep := by simpa using hne
     have hs : s ∈ x0.args.filter (· ∉ keep) := List.mem_filter.mpr ⟨hs1, by simpa using hs2⟩
-    exact kept_length_lt hperm hR0 (hwf.group_id x0.id hx0.1) (List.mem_map_of_mem hs)
+    exact kept_length_lt hR0 (hwf.group_id x0.id hx0.1) (List.mem_map_of_mem hs)
   -- the representative of `x0` only depends on the kept positions.
   let rep := I.rep x0.id
   have Iall : Irr input rep (List.range n) := by

@@ -75,7 +75,7 @@ theorem cinv_init (eg: SlottedEGraph) : CInv eg (eg.uf, ∅, [], false) [] where
   emb := by simp
   cl := fun _ => ⟨rfl, by intro k v h; simp at h⟩
 
-theorem rename_dense_idxOf {slots: List Slot} (hnd: slots.Nodup) {x1: AppliedId} (h: ∀ s ∈ x1.args, s ∈ slots) :
+theorem rename_dense_idxOf {slots: List Slot} (_hnd: slots.Nodup) {x1: AppliedId} (h: ∀ s ∈ x1.args, s ∈ slots) :
     rename_dense slots ⟨x1.id, x1.args.map (slots.idxOf ·)⟩ = x1 := by
   simp only [rename_dense, List.map_map]
   congr 1
@@ -369,14 +369,14 @@ theorem cmpl_rebuild_hashcons {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: W
   show _ ∧ _ ∧ (∀ p ∈ acc, p ∈ (rh_finish st acc).2) ∧ _ ∧ _
   unfold rh_finish
   by_cases hsh : st.2.2.2 = true
-  · rw [if_pos hsh]
+  · rw [ite_eq_left hsh]
     have IH := cmpl_rebuild_hashcons Inv.I' Inv.wf (acc ++ st.2.2.1) av' ap'
     obtain ⟨i1, i2, i3, i4, i5⟩ := IH
     refine ⟨CI.ref.trans i1, i2, fun p hp => i3 p (List.mem_append_left _ hp), ?_, i5⟩
     intro F hwfF hRF hEF hfuF k e he
     exact CI.emb F hwfF (i1.trans hRF) (i4 F hwfF hRF hEF hfuF)
       (fun p hp => hfuF p (i3 p (List.mem_append_right _ hp))) (k, e) (hall k e he)
-  · rw [if_neg hsh]
+  · rw [ite_eq_right hsh]
     have hfl : st.2.2.2 = false := by simpa using hsh
     refine ⟨CI.ref, CI.kd, fun p hp => List.mem_append_left _ hp, ?_, ?_⟩
     · intro F hwfF hRF hEF hfuF k e he
@@ -406,7 +406,7 @@ theorem union_all_hashcons : (L: List (AppliedId × AppliedId)) → (st: Slotted
 
 theorem cmpl_rebuild {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) (fu: List (AppliedId × AppliedId))
     (fv: ∀ e ∈ fu, Valid eg e.1 ∧ Valid eg e.2) (fp: ∀ e ∈ fu, Proof input (I.inst e.1) (I.inst e.2))
-    (hkd: KeysDense eg) (hcl: (∀ p ∈ fu, EQ eg p.1 p.2) → Closed eg) :
+    (_hkd: KeysDense eg) (hcl: (∀ p ∈ fu, EQ eg p.1 p.2) → Closed eg) :
     Grows eg (rebuild eg fu) ∧ (∀ p ∈ fu, EQ (rebuild eg fu) p.1 p.2) ∧ Closed (rebuild eg fu) := by
   let r := union_all eg fu
   let U0 : UAInv I (eg, false) :=
@@ -423,7 +423,7 @@ theorem cmpl_rebuild {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) (fu
   show Grows eg (rb_finish r) ∧ (∀ p ∈ fu, EQ (rb_finish r) p.1 p.2) ∧ Closed (rb_finish r)
   unfold rb_finish
   by_cases hd : r.2 = true
-  · rw [if_pos hd]
+  · rw [ite_eq_left hd]
     let H := sound_rebuild_hashcons U.I' U.wf [] (fun _ h => absurd h (by simp)) (fun _ h => absurd h (by simp))
     have CH := cmpl_rebuild_hashcons U.I' U.wf [] (fun _ h => absurd h (by simp)) (fun _ h => absurd h (by simp))
     obtain ⟨c1, c2, -, c4, c5⟩ := CH
@@ -432,7 +432,7 @@ theorem cmpl_rebuild {eg: SlottedEGraph} (I: SoundInv input eg) (hwf: WF eg) (fu
     have gR : Grows r.1 (rebuild (rebuild_hashcons r.1 []).1 (rebuild_hashcons r.1 []).2) :=
       grows_of_embed U.wf hwfR (c1.trans IH.1.eq) (c4 _ hwfR IH.1.eq (embed_of_grows H.wf c2 IH.1) IH.2.1)
     exact ⟨gU.trans gR, fun p hp => gR.eq _ _ (CU.2.1 p hp), IH.2.2⟩
-  · rw [if_neg hd]
+  · rw [ite_eq_right hd]
     have e : r.1 = eg := CU.2.2 (by simpa using hd)
     have hfu : ∀ p ∈ fu, EQ eg p.1 p.2 := fun p hp => e ▸ CU.2.1 p hp
     rw [e]

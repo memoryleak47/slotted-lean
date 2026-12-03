@@ -158,7 +158,7 @@ theorem weak_shape_slot_surj (s: Slot) (seen: List Slot) :
   split at hi
   · exact Or.inl hi
   · rename_i hn
-    simp only [hn, List.length_append, List.length_singleton] at hi ⊢
+    simp only [List.length_append, List.length_singleton] at hi ⊢
     omega
 
 theorem weak_shape_applied_id_fold_surj (seen0: List Slot) :

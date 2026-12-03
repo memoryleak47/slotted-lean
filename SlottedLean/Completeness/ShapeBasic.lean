@@ -15,7 +15,7 @@ structure LinCmp {α: Type} (cmp: α → α → Ordering) : Prop where
   trans : ∀ a b c, cmp a b = .lt → cmp b c = .lt → cmp a c = .lt
   eq : ∀ a b, cmp a b = .eq → a = b
 
-theorem LinCmp.of_ord {α: Type} [Ord α] [Std.OrientedOrd α] [Std.TransOrd α] [Std.LawfulEqOrd α] :
+theorem LinCmp.of_ord {α: Type} [Ord α] [Std.TransOrd α] [Std.LawfulEqOrd α] :
     LinCmp (compare : α → α → Ordering) :=
   ⟨fun _ _ => Std.OrientedCmp.eq_swap, fun _ _ _ => Std.TransCmp.lt_trans,
    fun _ _ => Std.LawfulEqCmp.eq_of_compare⟩

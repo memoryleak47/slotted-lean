@@ -44,7 +44,7 @@ theorem new_group_facts {slots free: List Slot} (hnd: (rename_dense slots ⟨0, 
 theorem perm_between_some {n: ℕ} {x y: AppliedId} (hx: x.args.length = n) (hy: y.args.length = n)
     (h: ∀ a ∈ x.args, a ∈ y.args) : ∃ p, perm_between n x y = some p := by
   unfold perm_between
-  rw [if_pos ⟨hx, hy, List.all_eq_true.mpr (fun a ha => by simpa using h a ha)⟩]
+  rw [ite_eq_left ⟨hx, hy, List.all_eq_true.mpr (fun a ha => by simpa using h a ha)⟩]
   exact ⟨_, rfl⟩
 
 /-! ## Adding an e-node keeps the e-graph closed -/
@@ -117,7 +117,7 @@ theorem closed_add_node (I: SoundInv input eg) (hC: Closed eg) (n: Node) (hn: No
         conv => rhs; rw [← List.map_id free]
         apply List.map_congr_left
         intro j hj
-        simp [List.getElem?_range (hfree_lt j hj), hfree_lt j hj]
+        simp [hfree_lt j hj]
       have claim : ∀ t ∈ (strong_shape_all eg.uf sh).2, EQ (alloc eg sh free G) x (rename_dense t x) := by
         intro t ht
         have htlen : t.length = slots.length := by
