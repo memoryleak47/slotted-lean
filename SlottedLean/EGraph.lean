@@ -43,7 +43,7 @@ def find (eg: SlottedEGraph) (x: AppliedId) : AppliedId :=
   else
     -- TODO compose args with y.args
     find eg y
-termination_by x.1
+termination_by x.id
 decreasing_by
   let _Hdown := eg.H_uf_down _ H_inbounds
   grind
@@ -53,7 +53,7 @@ def add_node (eg: SlottedEGraph) (n: Node) : SlottedEGraph × AppliedId := sorry
 def union (eg: SlottedEGraph) (x y: AppliedId) : SlottedEGraph :=
   let x := find eg x
   let y := find eg y
-  if x.1 == y.1 then sorry -- symmetry
+  if x.id == y.id then sorry -- symmetry
   else sorry -- UF move
 
 def is_eq (eg: SlottedEGraph) (x y: AppliedId): Bool :=
