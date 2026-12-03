@@ -121,4 +121,33 @@ def vanish : Input := [(app "f" [var x], const "c"), (app "g" [app "f" [var x]],
 #guard !equal [(app "f" [const "a"], const "c"), (app "f" [const "b"], const "d")]
   (const "c") (const "d")
 
+/-! ## Strong shapes
+
+With `g(x, y) = g(y, x)`, the e-class of `g` has the symmetry `[x, y] ↦ [y, x]`.
+So `f(g(x, y), g(y, x))` and `f(g(x, y), g(x, y))` are equal.
+Their weak shapes `f(id[0, 1], id[1, 0])` and `f(id[0, 1], id[0, 1])` differ though,
+only the strong shape (minimal over all group-equivalent variants) identifies them.
+-/
+
+def g_comm : Input := [(app "g" [var x, var y], app "g" [var y, var x])]
+
+#guard equal g_comm
+  (app "f" [app "g" [var x, var y], app "g" [var y, var x]])
+  (app "f" [app "g" [var x, var y], app "g" [var x, var y]])
+
+-- without the symmetry, they are different.
+#guard !equal []
+  (app "f" [app "g" [var x, var y], app "g" [var y, var x]])
+  (app "f" [app "g" [var x, var y], app "g" [var x, var y]])
+
+-- the symmetry can also be discovered during rebuilding:
+-- `f(g(x, y), g(y, x)) = c(x, y)` is added first, then `g` becomes symmetric.
+-- Now `f(g(x, y), g(y, x))` is symmetric in `x` and `y`, and thus `c` as well.
+#guard equal [(app "g" [var x, var y], app "g" [var y, var x]),
+              (app "f" [app "g" [var x, var y], app "g" [var y, var x]], app "c" [var x, var y])]
+  (app "c" [var x, var y]) (app "c" [var y, var x])
+
+#guard !equal [(app "f" [app "g" [var x, var y], app "g" [var y, var x]], app "c" [var x, var y])]
+  (app "c" [var x, var y]) (app "c" [var y, var x])
+
 end Slotted.Examples

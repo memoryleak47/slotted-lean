@@ -205,6 +205,17 @@ def union (uf: UnionFind) (x y: AppliedId) : UnionFind × Bool :=
     ({ classes := uf.classes.set a.id { c with leader },
        H_uf_down := sorry }, true)
 
+-- All versions of `x` that are equivalent to it via the permutation group of its e-class.
+-- `x` is expected to be canonical.
+def applied_id_variants (uf: UnionFind) (x: AppliedId) : List AppliedId :=
+  -- early return for out-of-bounds case. should be dead code.
+  if H_outofbounds: x.id ≥ uf.classes.length then [x] else
+  have H_inbounds : x.id < uf.classes.length := Nat.lt_of_not_ge H_outofbounds
+
+  let c := uf.classes[x.id]
+  c.group.perms.toList.map fun p =>
+    ⟨x.id, (List.finRange c.arity).map (fun j => x.args.getD (p.v[j]).val 0), sorry⟩
+
 def is_eq (uf: UnionFind) (x y: AppliedId): Bool :=
   let x := find uf x
   let y := find uf y
