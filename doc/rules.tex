@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpartir}
+\newcommand{\slots}{\mathrm{slots}}
+\pagestyle{empty}
+
+\begin{document}
+\begin{mathpar}
+  \inferrule*[right=Axiom]
+    {(a = b) \in \Gamma}
+    {\Gamma \vdash a = b}
+
+  \inferrule*[right=Refl]
+    { }
+    {\Gamma \vdash t = t}
+  \\
+  \inferrule*[right=Sym]
+    {\Gamma \vdash s = t}
+    {\Gamma \vdash t = s}
+
+  \inferrule*[right=Trans]
+    {\Gamma \vdash s = t \\ \Gamma \vdash t = u}
+    {\Gamma \vdash s = u}
+  \\
+  \inferrule*[right=CongApp]
+    {\Gamma \vdash s_1 = t_1 \\ \cdots \\ \Gamma \vdash s_n = t_n}
+    {\Gamma \vdash f(s_1, \dots, s_n) = f(t_1, \dots, t_n)}
+
+  \inferrule*[right=CongBind]
+    {\Gamma \vdash s = t}
+    {\Gamma \vdash \mathsf{bind}\,v.\, s = \mathsf{bind}\,v.\, t}
+  \\
+  \inferrule*[right=Rename]
+    {\Gamma \vdash s = t \\ \pi : \mathsf{Slot} \simeq \mathsf{Slot}}
+    {\Gamma \vdash \pi \cdot s = \pi \cdot t}
+
+  \inferrule*[right=Alpha]
+    {v' \notin \slots(b)}
+    {\Gamma \vdash \mathsf{bind}\,v.\, b = \mathsf{bind}\,v'.\, b[v := v']}
+\end{mathpar}
+
+\bigskip
+
+\[
+\begin{aligned}
+  \pi \cdot x &= \pi(x) &\qquad \slots(x) &= \{x\} \\
+  \pi \cdot (\mathsf{bind}\,v.\, t) &= \mathsf{bind}\,\pi(v).\, (\pi \cdot t) &\qquad
+    \slots(\mathsf{bind}\,v.\, t) &= \{v\} \cup \slots(t) \\
+  \pi \cdot f(t_1, \dots, t_n) &= f(\pi \cdot t_1, \dots, \pi \cdot t_n) &\qquad
+    \slots(f(t_1, \dots, t_n)) &= \textstyle\bigcup_{i} \slots(t_i)
+\end{aligned}
+\]
+\end{document}
