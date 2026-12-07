@@ -3,13 +3,22 @@
 \usepackage{amsmath,amssymb}
 \usepackage{mathpartir}
 \newcommand{\slots}{\mathrm{slots}}
+\newcommand{\bind}{\mathsf{bind}}
+\newcommand{\sect}[1]{\par\medskip\noindent\textbf{#1}\par\vspace{-0.5em}\noindent\rule{\linewidth}{0.4pt}\par}
 \pagestyle{empty}
 
 \begin{document}
+\sect{Terms}
+\[
+  s, t, u \in \mathsf{Term} \;::=\; x \;\mid\; \bind\,x.\, t \;\mid\; f(t_1, \dots, t_n)
+  \qquad\quad x, y, z \in \mathsf{Slot}
+\]
+
+\sect{Rules}
 \begin{mathpar}
   \inferrule*[right=Axiom]
-    {(a = b) \in \Gamma}
-    {\Gamma \vdash a = b}
+    {(s = t) \in \Gamma}
+    {\Gamma \vdash s = t}
 
   \inferrule*[right=Refl]
     { }
@@ -29,26 +38,28 @@
 
   \inferrule*[right=CongBind]
     {\Gamma \vdash s = t}
-    {\Gamma \vdash \mathsf{bind}\,v.\, s = \mathsf{bind}\,v.\, t}
+    {\Gamma \vdash \bind\,x.\, s = \bind\,x.\, t}
   \\
   \inferrule*[right=Rename]
     {\Gamma \vdash s = t \\ \pi : \mathsf{Slot} \simeq \mathsf{Slot}}
     {\Gamma \vdash \pi \cdot s = \pi \cdot t}
 
   \inferrule*[right=Alpha]
-    {v' \notin \slots(b)}
-    {\Gamma \vdash \mathsf{bind}\,v.\, b = \mathsf{bind}\,v'.\, b[v := v']}
+    {y \notin \slots(t)}
+    {\Gamma \vdash \bind\,x.\, t = \bind\,y.\, (x\;y) \cdot t}
 \end{mathpar}
 
-\bigskip
-
+\sect{Definitions}
 \[
 \begin{aligned}
   \pi \cdot x &= \pi(x) &\qquad \slots(x) &= \{x\} \\
-  \pi \cdot (\mathsf{bind}\,v.\, t) &= \mathsf{bind}\,\pi(v).\, (\pi \cdot t) &\qquad
-    \slots(\mathsf{bind}\,v.\, t) &= \{v\} \cup \slots(t) \\
+  \pi \cdot (\bind\,x.\, t) &= \bind\,\pi(x).\, (\pi \cdot t) &\qquad
+    \slots(\bind\,x.\, t) &= \{x\} \cup \slots(t) \\
   \pi \cdot f(t_1, \dots, t_n) &= f(\pi \cdot t_1, \dots, \pi \cdot t_n) &\qquad
     \slots(f(t_1, \dots, t_n)) &= \textstyle\bigcup_{i} \slots(t_i)
 \end{aligned}
+\]
+\[
+  (x\;y) : \mathsf{Slot} \simeq \mathsf{Slot} \text{ swaps } x \text{ and } y
 \]
 \end{document}
