@@ -1,7 +1,7 @@
 # slotted-lean
 
 A slotted e-graphs implementation in Lean, with a machine-checked proof that it decides equality modulo renaming and binders.
-The underlying proof rules are written out in [`doc/rules.pdf`](doc/rules.pdf) (rebuild with `make -C doc`):
+The underlying proof rules are written out in [`doc/rules.pdf`](doc/rules.pdf):
 
 [![Proof rules](doc/rules.png)](doc/rules.pdf)
 
